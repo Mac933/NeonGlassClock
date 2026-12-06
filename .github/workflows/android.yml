@@ -11,7 +11,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -36,15 +36,11 @@ jobs:
           api-level: 35
           arch: x86_64
           profile: pixel_2
-          emulator-boot-timeout: 600
+          emulator-boot-timeout: 240
           emulator-port: 5554
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -camera-back none -gpu swiftshader_indirect
           disable-animations: true
           script: |
-            for i in $(seq 1 60); do
-              if adb devices | grep -q "emulator-5554.*device"; then break; fi
-              sleep 5
-            done
             adb devices
             adb shell getprop sys.boot_completed | grep -q 1
             adb install app/build/outputs/apk/debug/app-debug.apk
