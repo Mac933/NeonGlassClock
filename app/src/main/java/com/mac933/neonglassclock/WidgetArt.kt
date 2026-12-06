@@ -104,6 +104,10 @@ object WidgetArt {
             px[i]=Color.argb(Color.alpha(q),Color.red(col),Color.green(col),Color.blue(col))}
         out.setPixels(px,0,w,0,0,w,h);source.recycle();return out
     }
+    fun batteryFromMaskColored(source:Bitmap,percent:Int,c1:Int,c2:Int,c3:Int,mode:Int,direction:Int):Bitmap {
+        val base=batteryFromMask(source,percent,c1,direction)
+        return recolorGradient(base,c1,c1,c2,c3,mode)
+    }
     fun batteryColored(width:Int,height:Int,percent:Int,style:Int,c1:Int,c2:Int,c3:Int,mode:Int):Bitmap {
         val base=if(style<10)battery(width,height,percent,style,c1)else batteryVariant(width,height,percent,style.coerceIn(10,49),c1)
         return recolorGradient(base,c1,c1,c2,c3,mode)

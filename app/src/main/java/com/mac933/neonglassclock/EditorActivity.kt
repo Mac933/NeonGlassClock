@@ -124,7 +124,7 @@ class EditorActivity : Activity() {
                 if (source != null) {
                     val levels = intArrayOf(15, 50, 100)
                     previewBatteryViews.forEachIndexed { index, image ->
-                        image.setImageBitmap(WidgetArt.batteryFromMask(source, levels[index], Color.rgb(32, 217, 255), batteryFillDirection))
+                        image.setImageBitmap(WidgetArt.batteryFromMaskColored(source, levels[index], batteryColor1, batteryColor2, batteryColor3, batteryColorMode, batteryFillDirection))
                     }
                     source.recycle()
                 }

@@ -178,12 +178,12 @@ class NeonClockWidget : AppWidgetProvider() {
             if (imported == null) {
                 WidgetArt.batteryColored(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor, batteryColor2, batteryColor3, batteryColorMode)
             } else if (prefs.getInt("battery_image_mode", 0) == 1) {
-                WidgetArt.batteryFromMask(imported, percent.coerceAtLeast(0), customBatteryColor, prefs.getInt("battery_fill_direction", 0))
+                WidgetArt.batteryFromMaskColored(imported, percent.coerceAtLeast(0), customBatteryColor, batteryColor2, batteryColor3, batteryColorMode, prefs.getInt("battery_fill_direction", 0))
             } else {
                 imported
             }
         } else {
-            WidgetArt.battery(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor)
+            WidgetArt.batteryColored(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor, batteryColor2, batteryColor3, batteryColorMode)
         }
         views.setImageViewBitmap(R.id.battery_visual, batteryBitmap)
         val charging = status == 2 || status == 5
