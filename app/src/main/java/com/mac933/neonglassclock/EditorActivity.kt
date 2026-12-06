@@ -120,11 +120,13 @@ class EditorActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        widgetId=intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
-        if(widgetId==AppWidgetManager.INVALID_APPWIDGET_ID) {
-            Toast.makeText(this,"Не удалось определить виджет",Toast.LENGTH_SHORT).show()
-            finish(); return
-        }
+        val requestedWidgetId = intent.getIntExtra(
+            AppWidgetManager.EXTRA_APPWIDGET_ID,
+            AppWidgetManager.INVALID_APPWIDGET_ID
+        )
+        // Allow opening the editor from the app launcher for a standalone preview.
+        // Real widget instances continue to use their own positive AppWidgetId.
+        widgetId = if (requestedWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) 0 else requestedWidgetId
         window.statusBarColor=Color.rgb(13,10,28)
         window.navigationBarColor=Color.rgb(13,10,28)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
