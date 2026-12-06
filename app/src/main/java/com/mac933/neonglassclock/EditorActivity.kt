@@ -19,8 +19,12 @@ class EditorActivity : Activity() {
     private var size = 58
     private var colorMode = 0
     private var alignment = 1
+    private var offsetX = 0
+    private var offsetY = 0
     private lateinit var caption: EditText
     private lateinit var sizeLabel: TextView
+    private lateinit var xLabel: TextView
+    private lateinit var yLabel: TextView
     private lateinit var previewClock: TextView
     private lateinit var previewCaption: TextView
 
@@ -50,10 +54,15 @@ class EditorActivity : Activity() {
             2 -> Gravity.CENTER_VERTICAL or Gravity.RIGHT
             else -> Gravity.CENTER
         }
+        previewClock.translationX = dp(offsetX).toFloat()
+        previewClock.translationY = dp(offsetY).toFloat()
         previewClock.setShadowLayer(12f, 0f, 0f, if (colorMode == 2) Color.GRAY else Color.rgb(120, 35, 220))
         val text = caption.text.toString().take(32)
         previewCaption.text = text
         previewCaption.visibility = if (text.isBlank()) View.GONE else View.VISIBLE
+        sizeLabel.text = "$size sp"
+        xLabel.text = "По горизонтали: $offsetX dp"
+        yLabel.text = "По вертикали: $offsetY dp"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,6 +70,8 @@ class EditorActivity : Activity() {
         size = prefs.getInt("clock_size", 58).coerceIn(34, 88)
         colorMode = prefs.getInt("color_mode", 0).coerceIn(0, 2)
         alignment = prefs.getInt("alignment", 1).coerceIn(0, 2)
+        offsetX = prefs.getInt("offset_x", 0).coerceIn(-30, 30)
+        offsetY = prefs.getInt("offset_y", 0).coerceIn(-20, 20)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -72,7 +83,6 @@ class EditorActivity : Activity() {
             textSize = 24f
             setTextColor(Color.WHITE)
         })
-
         root.addView(TextView(this).apply {
             text = "Предпросмотр"
             setTextColor(Color.LTGRAY)
@@ -96,75 +106,64 @@ class EditorActivity : Activity() {
             setTextColor(Color.LTGRAY)
             textSize = 16f
         })
-        sizeLabel = TextView(this).apply {
-            setTextColor(Color.CYAN)
-            textSize = 18f
-        }
+        sizeLabel = TextView(this).apply { setTextColor(Color.CYAN); textSize = 16f }
         root.addView(sizeLabel)
         root.addView(SeekBar(this).apply {
             max = 54
             progress = size - 34
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(s: SeekBar?, p: Int, user: Boolean) {
-                    size = p + 34
-                    sizeLabel.text = "$size sp"
-                    refreshPreview()
-                }
+                override fun onProgressChanged(s: SeekBar?, p: Int, user: Boolean) { size = p + 34; refreshPreview() }
                 override fun onStartTrackingTouch(s: SeekBar?) {}
                 override fun onStopTrackingTouch(s: SeekBar?) {}
             })
         })
-        sizeLabel.text = "$size sp"
 
-        root.addView(TextView(this).apply {
-            text = "Цветовая схема"
-            setTextColor(Color.LTGRAY)
-            textSize = 16f
-        })
+        root.addView(TextView(this).apply { text = "Цветовая схема"; setTextColor(Color.LTGRAY); textSize = 16f })
         val colors = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
         listOf("Неон: фиолетовый / голубой", "Розовый / синий", "Белый минимал").forEachIndexed { i, label ->
-            colors.addView(RadioButton(this).apply {
-                text = label
-                setTextColor(Color.WHITE)
-                id = 100 + i
-            })
+            colors.addView(RadioButton(this).apply { text = label; setTextColor(Color.WHITE); id = 100 + i })
         }
         colors.check(100 + colorMode)
         colors.setOnCheckedChangeListener { _, checked ->
-            if (checked >= 100) {
-                colorMode = (checked - 100).coerceIn(0, 2)
-                refreshPreview()
-            }
+            if (checked >= 100) { colorMode = (checked - 100).coerceIn(0, 2); refreshPreview() }
         }
         root.addView(colors)
 
-        root.addView(TextView(this).apply {
-            text = "Положение часов"
-            setTextColor(Color.LTGRAY)
-            textSize = 16f
-        })
+        root.addView(TextView(this).apply { text = "Положение часов"; setTextColor(Color.LTGRAY); textSize = 16f })
         val aligns = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
         listOf("Слева", "Центр", "Справа").forEachIndexed { i, label ->
-            aligns.addView(RadioButton(this).apply {
-                text = label
-                setTextColor(Color.WHITE)
-                id = 200 + i
-            })
+            aligns.addView(RadioButton(this).apply { text = label; setTextColor(Color.WHITE); id = 200 + i })
         }
         aligns.check(200 + alignment)
         aligns.setOnCheckedChangeListener { _, checked ->
-            if (checked >= 200) {
-                alignment = (checked - 200).coerceIn(0, 2)
-                refreshPreview()
-            }
+            if (checked >= 200) { alignment = (checked - 200).coerceIn(0, 2); refreshPreview() }
         }
         root.addView(aligns)
 
-        root.addView(TextView(this).apply {
-            text = "Своя надпись (необязательно)"
-            setTextColor(Color.LTGRAY)
-            textSize = 16f
+        xLabel = TextView(this).apply { setTextColor(Color.LTGRAY); textSize = 14f }
+        root.addView(xLabel)
+        root.addView(SeekBar(this).apply {
+            max = 60
+            progress = offsetX + 30
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, p: Int, user: Boolean) { offsetX = p - 30; refreshPreview() }
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {}
+            })
         })
+        yLabel = TextView(this).apply { setTextColor(Color.LTGRAY); textSize = 14f }
+        root.addView(yLabel)
+        root.addView(SeekBar(this).apply {
+            max = 40
+            progress = offsetY + 20
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, p: Int, user: Boolean) { offsetY = p - 20; refreshPreview() }
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {}
+            })
+        })
+
+        root.addView(TextView(this).apply { text = "Своя надпись (необязательно)"; setTextColor(Color.LTGRAY); textSize = 16f })
         caption = EditText(this).apply {
             setTextColor(Color.WHITE)
             setHintTextColor(Color.GRAY)
@@ -186,6 +185,8 @@ class EditorActivity : Activity() {
                     .putInt("clock_size", size)
                     .putInt("color_mode", colorMode)
                     .putInt("alignment", alignment)
+                    .putInt("offset_x", offsetX)
+                    .putInt("offset_y", offsetY)
                     .putString("caption", caption.text.toString().take(32))
                     .apply()
                 sendBroadcast(Intent(this@EditorActivity, NeonClockWidget::class.java).apply {
