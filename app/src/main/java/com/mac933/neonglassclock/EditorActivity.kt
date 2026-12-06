@@ -3,206 +3,227 @@ package com.mac933.neonglassclock
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
-import android.text.Editable
-import android.text.SpannableString
-import android.text.TextWatcher
-import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.View
+import android.view.WindowManager
 import android.widget.*
+import java.io.File
+import java.io.FileOutputStream
 
 class EditorActivity : Activity() {
-    private val prefs by lazy { getSharedPreferences("widget_settings", MODE_PRIVATE) }
+    private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    private val prefs by lazy { getSharedPreferences("widget_settings_$widgetId", MODE_PRIVATE) }
     private var size = 58
     private var colorMode = 0
     private var alignment = 1
     private var offsetX = 0
     private var offsetY = 0
-    private lateinit var caption: EditText
-    private lateinit var sizeLabel: TextView
-    private lateinit var xLabel: TextView
-    private lateinit var yLabel: TextView
+    private var slant = 12
+    private var glassOpacity = 92
+    private var glassColor = Color.rgb(13, 8, 29)
+    private var colonColor = Color.rgb(183, 124, 255)
+    private var batteryStyle = 0
+    private var dateFormat = "EEE, d MMM"
+    private lateinit var root: LinearLayout
     private lateinit var previewClock: TextView
     private lateinit var previewCaption: TextView
+    private lateinit var caption: EditText
+    private lateinit var sizeLabel: TextView
+    private lateinit var glassLabel: TextView
+    private lateinit var slantLabel: TextView
+    private lateinit var xLabel: TextView
+    private lateinit var yLabel: TextView
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    private fun hoursColor() = when(colorMode) { 1 -> Color.rgb(255,65,200); 2 -> Color.WHITE; else -> Color.rgb(210,43,255) }
+    private fun minutesColor() = when(colorMode) { 1 -> Color.rgb(75,145,255); 2 -> Color.WHITE; else -> Color.rgb(32,217,255) }
 
-    private fun hoursColor(): Int = when (colorMode) {
-        1 -> Color.rgb(255, 65, 200)
-        2 -> Color.WHITE
-        else -> Color.rgb(210, 43, 255)
+    private fun section(title: String) {
+        root.addView(TextView(this).apply {
+            text = title; textSize = 17f; setTextColor(Color.rgb(185,145,255))
+            setPadding(0, dp(18), 0, dp(5)); typeface = Typeface.DEFAULT_BOLD
+        })
     }
-
-    private fun minutesColor(): Int = when (colorMode) {
-        1 -> Color.rgb(75, 145, 255)
-        2 -> Color.WHITE
-        else -> Color.rgb(32, 217, 255)
+    private fun label(text: String): TextView = TextView(this).apply {
+        this.text = text; textSize = 14f; setTextColor(Color.LTGRAY)
+        setPadding(0, dp(5), 0, dp(2))
+    }
+    private fun addSlider(title: String, min: Int, max: Int, initial: Int, onValue: (Int)->Unit, valueLabel: (Int)->String = { it.toString() }) {
+        val l = label("$title: ${valueLabel(initial)}")
+        root.addView(l)
+        root.addView(SeekBar(this).apply {
+            this.max = max-min
+            progress = (initial-min).coerceIn(0,max-min)
+            setOnSeekBarChangeListener(object: SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) {
+                    val v=p+min; l.text="$title: ${valueLabel(v)}"; onValue(v); refreshPreview()
+                }
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {}
+            })
+        })
+    }
+    private fun addSpinner(title: String, values: List<String>, selected: Int, onSelect: (Int)->Unit) {
+        root.addView(label(title))
+        val spinner=Spinner(this)
+        spinner.adapter=ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, values)
+        spinner.setSelection(selected.coerceIn(0,values.lastIndex))
+        spinner.onItemSelectedListener=object: android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) { onSelect(position); refreshPreview() }
+        }
+        root.addView(spinner)
+    }
+    private fun addButton(text: String, action: ()->Unit) {
+        root.addView(Button(this).apply { this.text=text; setOnClickListener { action() } })
     }
 
     private fun refreshPreview() {
-        val sample = SpannableString("08:45")
-        sample.setSpan(ForegroundColorSpan(hoursColor()), 0, 2, 0)
-        sample.setSpan(ForegroundColorSpan(if (colorMode == 2) Color.LTGRAY else Color.rgb(183, 124, 255)), 2, 3, 0)
-        sample.setSpan(ForegroundColorSpan(minutesColor()), 3, 5, 0)
-        previewClock.text = sample
-        previewClock.textSize = size.toFloat()
-        previewClock.gravity = when (alignment) {
-            0 -> Gravity.CENTER_VERTICAL or Gravity.LEFT
-            2 -> Gravity.CENTER_VERTICAL or Gravity.RIGHT
-            else -> Gravity.CENTER
-        }
-        previewClock.translationX = dp(offsetX).toFloat()
-        previewClock.translationY = dp(offsetY).toFloat()
-        previewClock.setShadowLayer(12f, 0f, 0f, if (colorMode == 2) Color.GRAY else Color.rgb(120, 35, 220))
-        val text = caption.text.toString().take(32)
-        previewCaption.text = text
-        previewCaption.visibility = if (text.isBlank()) View.GONE else View.VISIBLE
-        sizeLabel.text = "$size sp"
-        xLabel.text = "По горизонтали: $offsetX dp"
-        yLabel.text = "По вертикали: $offsetY dp"
+        val sample=android.text.SpannableString("08:45")
+        sample.setSpan(android.text.style.ForegroundColorSpan(hoursColor()),0,2,0)
+        sample.setSpan(android.text.style.ForegroundColorSpan(colonColor),2,3,0)
+        sample.setSpan(android.text.style.ForegroundColorSpan(minutesColor()),3,5,0)
+        previewClock.text=sample
+        previewClock.textSize=size.toFloat()
+        previewClock.gravity=when(alignment){0->Gravity.CENTER_VERTICAL or Gravity.LEFT;2->Gravity.CENTER_VERTICAL or Gravity.RIGHT;else->Gravity.CENTER}
+        previewClock.translationX=dp(offsetX).toFloat()
+        previewClock.translationY=dp(offsetY).toFloat()
+        previewClock.setTextSkewX(-slant/100f)
+        previewClock.setShadowLayer(10f,0f,0f,if(colorMode==2) Color.GRAY else Color.rgb(130,35,230))
+        previewCaption.text=caption.text.toString().take(32)
+        previewCaption.visibility=if(previewCaption.text.isBlank()) View.GONE else View.VISIBLE
+        sizeLabel.text="Размер часов: $size sp"
+        glassLabel.text="Прозрачность стекла: $glassOpacity%"
+        slantLabel.text="Наклон цифр: $slant%"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        size = prefs.getInt("clock_size", 58).coerceIn(34, 88)
-        colorMode = prefs.getInt("color_mode", 0).coerceIn(0, 2)
-        alignment = prefs.getInt("alignment", 1).coerceIn(0, 2)
-        offsetX = prefs.getInt("offset_x", 0).coerceIn(-30, 30)
-        offsetY = prefs.getInt("offset_y", 0).coerceIn(-20, 20)
+        widgetId=intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        if(widgetId==AppWidgetManager.INVALID_APPWIDGET_ID) {
+            Toast.makeText(this,"Не удалось определить виджет",Toast.LENGTH_SHORT).show()
+            finish(); return
+        }
+        window.statusBarColor=Color.rgb(13,10,28)
+        window.navigationBarColor=Color.rgb(13,10,28)
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        size=prefs.getInt("clock_size",58); colorMode=prefs.getInt("color_mode",0)
+        alignment=prefs.getInt("alignment",1); offsetX=prefs.getInt("offset_x",0); offsetY=prefs.getInt("offset_y",0)
+        slant=prefs.getInt("slant",12); glassOpacity=prefs.getInt("glass_opacity",92)
+        glassColor=prefs.getInt("glass_color",Color.rgb(13,8,29)); colonColor=prefs.getInt("colon_color",Color.rgb(183,124,255))
+        batteryStyle=prefs.getInt("battery_style",0); dateFormat=prefs.getString("date_format","EEE, d MMM") ?: "EEE, d MMM"
 
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(20), dp(20), dp(24))
-            setBackgroundColor(Color.rgb(13, 10, 28))
+        root=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL
+            setPadding(dp(20),dp(18),dp(20),dp(24))
+            setBackgroundColor(Color.rgb(13,10,28))
         }
-        root.addView(TextView(this).apply {
-            text = "NeonGlassClock • Editor"
-            textSize = 24f
-            setTextColor(Color.WHITE)
-        })
-        root.addView(TextView(this).apply {
-            text = "Предпросмотр"
-            setTextColor(Color.LTGRAY)
-            textSize = 14f
-        })
-        previewClock = TextView(this).apply {
-            typeface = Typeface.create("sans-serif-black", Typeface.BOLD_ITALIC)
-            includeFontPadding = false
-            setPadding(dp(8), dp(4), dp(8), dp(4))
-        }
-        root.addView(previewClock, LinearLayout.LayoutParams(-1, dp(88)))
-        previewCaption = TextView(this).apply {
-            textSize = 12f
-            gravity = Gravity.CENTER
-            setTextColor(Color.rgb(72, 223, 255))
-        }
+        root.addView(TextView(this).apply { text="NeonGlassClock Studio"; textSize=25f;setTextColor(Color.WHITE);typeface=Typeface.DEFAULT_BOLD })
+        root.addView(label("Предпросмотр"))
+        previewClock=TextView(this).apply { typeface=Typeface.create("sans-serif-black",Typeface.BOLD_ITALIC);includeFontPadding=false;gravity=Gravity.CENTER;setPadding(dp(4),dp(6),dp(4),dp(6)) }
+        root.addView(previewClock,LinearLayout.LayoutParams(-1,dp(100)))
+        previewCaption=TextView(this).apply { textSize=12f;gravity=Gravity.CENTER;setTextColor(Color.CYAN) }
         root.addView(previewCaption)
 
-        root.addView(TextView(this).apply {
-            text = "Размер часов"
-            setTextColor(Color.LTGRAY)
-            textSize = 16f
-        })
-        sizeLabel = TextView(this).apply { setTextColor(Color.CYAN); textSize = 16f }
-        root.addView(sizeLabel)
-        root.addView(SeekBar(this).apply {
-            max = 54
-            progress = size - 34
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(s: SeekBar?, p: Int, user: Boolean) { size = p + 34; refreshPreview() }
-                override fun onStartTrackingTouch(s: SeekBar?) {}
-                override fun onStopTrackingTouch(s: SeekBar?) {}
-            })
-        })
+        section("ЧАСЫ")
+        sizeLabel=label("");root.addView(sizeLabel)
+        addSlider("Размер",30,96,size,{size=it},{ "$it sp" })
+        addSlider("Наклон",0,25,slant,{slant=it},{ "$it%" })
+        addSlider("Смещение по X",-30,30,offsetX,{offsetX=it},{ "$it dp" })
+        addSlider("Смещение по Y",-20,20,offsetY,{offsetY=it},{ "$it dp" })
+        addSpinner("Выравнивание",listOf("Слева","По центру","Справа"),alignment){alignment=it}
+        addSpinner("Цвет часов",listOf("Фиолетовый / голубой","Розовый / синий","Белый"),colorMode){colorMode=it}
+        addSpinner("Цвет двоеточия",listOf("Лавандовый","Белый","Голубой","Розовый","Жёлтый"),0){ colonColor=when(it){1->Color.WHITE;2->Color.CYAN;3->Color.MAGENTA;4->Color.YELLOW;else->Color.rgb(183,124,255)} }
 
-        root.addView(TextView(this).apply { text = "Цветовая схема"; setTextColor(Color.LTGRAY); textSize = 16f })
-        val colors = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
-        listOf("Неон: фиолетовый / голубой", "Розовый / синий", "Белый минимал").forEachIndexed { i, label ->
-            colors.addView(RadioButton(this).apply { text = label; setTextColor(Color.WHITE); id = 100 + i })
+        section("СТЕКЛО")
+        glassLabel=label("");root.addView(glassLabel)
+        addSlider("Прозрачность",0,100,glassOpacity,{glassOpacity=it},{ "$it%" })
+        addSpinner("Цвет стекла",listOf("Тёмно-фиолетовый","Чёрный","Синий","Изумрудный","Бордовый"),0){
+            glassColor=when(it){1->Color.BLACK;2->Color.rgb(5,20,48);3->Color.rgb(5,35,30);4->Color.rgb(45,8,25);else->Color.rgb(13,8,29)}
         }
-        colors.check(100 + colorMode)
-        colors.setOnCheckedChangeListener { _, checked ->
-            if (checked >= 100) { colorMode = (checked - 100).coerceIn(0, 2); refreshPreview() }
+        addSpinner("Обводка стекла",listOf("Включена","Выключена"),if(prefs.getBoolean("glass_border",true))0 else 1){}
+        section("ДАТА")
+        addSpinner("Формат даты",listOf("Вс, 6 дек","06.12.2026","06/12/2026","Воскресенье • 6 декабря","6 DEC 2026","Dec 6, 2026"),
+            listOf("EEE, d MMM","dd.MM.yyyy","dd/MM/yyyy","EEEE • d MMMM","d MMM yyyy","MMM d, yyyy").indexOf(dateFormat).coerceAtLeast(0)){
+            dateFormat=listOf("EEE, d MMM","dd.MM.yyyy","dd/MM/yyyy","EEEE • d MMMM","d MMM yyyy","MMM d, yyyy")[it]
         }
-        root.addView(colors)
+        section("БАТАРЕЯ")
+        addSpinner("Стиль индикатора",listOf("Классическая","Капсула","Неоновая","Сегментированная","Вертикальная","Круговая","Контурная линия","HUD-линия","Стеклянная","Заполненная"),batteryStyle){batteryStyle=it}
+        addSlider("Размер процентов",12,30,prefs.getInt("battery_percent_size",22),{prefs.edit().putInt("battery_percent_size",it).apply()},{ "$it sp" })
+        addButton("Загрузить своё изображение батареи") { openImagePicker() }
+        addButton("Удалить своё изображение батареи") { File(filesDir,"battery_$widgetId.png").delete(); Toast.makeText(this,"Вернулся стандартный индикатор",Toast.LENGTH_SHORT).show(); applySettings() }
 
-        root.addView(TextView(this).apply { text = "Положение часов"; setTextColor(Color.LTGRAY); textSize = 16f })
-        val aligns = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
-        listOf("Слева", "Центр", "Справа").forEachIndexed { i, label ->
-            aligns.addView(RadioButton(this).apply { text = label; setTextColor(Color.WHITE); id = 200 + i })
+        section("НАДПИСЬ")
+        caption=EditText(this).apply {
+            setTextColor(Color.WHITE);setHintTextColor(Color.GRAY);hint="Например, SYSTEM ONLINE";setSingleLine(true)
+            setText(prefs.getString("caption","") ?: "")
         }
-        aligns.check(200 + alignment)
-        aligns.setOnCheckedChangeListener { _, checked ->
-            if (checked >= 200) { alignment = (checked - 200).coerceIn(0, 2); refreshPreview() }
-        }
-        root.addView(aligns)
-
-        xLabel = TextView(this).apply { setTextColor(Color.LTGRAY); textSize = 14f }
-        root.addView(xLabel)
-        root.addView(SeekBar(this).apply {
-            max = 60
-            progress = offsetX + 30
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(s: SeekBar?, p: Int, user: Boolean) { offsetX = p - 30; refreshPreview() }
-                override fun onStartTrackingTouch(s: SeekBar?) {}
-                override fun onStopTrackingTouch(s: SeekBar?) {}
-            })
-        })
-        yLabel = TextView(this).apply { setTextColor(Color.LTGRAY); textSize = 14f }
-        root.addView(yLabel)
-        root.addView(SeekBar(this).apply {
-            max = 40
-            progress = offsetY + 20
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(s: SeekBar?, p: Int, user: Boolean) { offsetY = p - 20; refreshPreview() }
-                override fun onStartTrackingTouch(s: SeekBar?) {}
-                override fun onStopTrackingTouch(s: SeekBar?) {}
-            })
-        })
-
-        root.addView(TextView(this).apply { text = "Своя надпись (необязательно)"; setTextColor(Color.LTGRAY); textSize = 16f })
-        caption = EditText(this).apply {
-            setTextColor(Color.WHITE)
-            setHintTextColor(Color.GRAY)
-            hint = "Например, SYSTEM ONLINE"
-            setSingleLine(true)
-            setText(prefs.getString("caption", "") ?: "")
-        }
-        caption.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { refreshPreview() }
-            override fun afterTextChanged(s: Editable?) {}
-        })
         root.addView(caption)
-
-        root.addView(Button(this).apply {
-            text = "Применить настройки"
-            setOnClickListener {
-                prefs.edit()
-                    .putInt("clock_size", size)
-                    .putInt("color_mode", colorMode)
-                    .putInt("alignment", alignment)
-                    .putInt("offset_x", offsetX)
-                    .putInt("offset_y", offsetY)
-                    .putString("caption", caption.text.toString().take(32))
-                    .apply()
-                sendBroadcast(Intent(this@EditorActivity, NeonClockWidget::class.java).apply {
-                    action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-                    putExtra(
-                        AppWidgetManager.EXTRA_APPWIDGET_IDS,
-                        AppWidgetManager.getInstance(this@EditorActivity).getAppWidgetIds(
-                            android.content.ComponentName(this@EditorActivity, NeonClockWidget::class.java)
-                        )
-                    )
-                })
-                Toast.makeText(this@EditorActivity, "Настройки применены", Toast.LENGTH_SHORT).show()
-            }
-        })
-
+        addButton("ПРИМЕНИТЬ НАСТРОЙКИ"){applySettings()}
+        addButton("СБРОСИТЬ ОФОРМЛЕНИЕ"){resetSettings()}
+        root.addView(label("Настройки сохраняются отдельно для этого экземпляра виджета."))
         refreshPreview()
-        setContentView(ScrollView(this).apply { addView(root) })
+        setContentView(ScrollView(this).apply { isFillViewport=true;addView(root) })
+    }
+
+    private fun openImagePicker() {
+        val intent=Intent(Intent.ACTION_OPEN_DOCUMENT).apply { type="image/*";addCategory(Intent.CATEGORY_OPENABLE) }
+        startActivityForResult(intent,77)
+    }
+
+    override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
+        super.onActivityResult(requestCode,resultCode,data)
+        if(requestCode!=77 || resultCode!=RESULT_OK || data?.data==null) return
+        try {
+            contentResolver.openInputStream(data.data!!).use { input ->
+                val source=BitmapFactory.decodeStream(input) ?: throw IllegalArgumentException("Файл не является изображением")
+                val scaled=Bitmap.createScaledBitmap(source,256,128,true)
+                FileOutputStream(File(filesDir,"battery_$widgetId.png")).use { out -> scaled.compress(Bitmap.CompressFormat.PNG,100,out) }
+                if(scaled!==source) scaled.recycle()
+                source.recycle()
+            }
+            applySettings()
+            Toast.makeText(this,"Изображение батареи добавлено",Toast.LENGTH_SHORT).show()
+        } catch(e:Exception) {
+            Toast.makeText(this,"Не удалось загрузить изображение: ${e.message}",Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun applySettings() {
+        prefs.edit()
+            .putInt("clock_size",size).putInt("color_mode",colorMode).putInt("alignment",alignment)
+            .putInt("offset_x",offsetX).putInt("offset_y",offsetY).putInt("slant",slant)
+            .putInt("glass_opacity",glassOpacity).putInt("glass_color",glassColor)
+            .putInt("colon_color",colonColor).putInt("battery_style",batteryStyle)
+            .putString("date_format",dateFormat).putString("caption",caption.text.toString().take(32))
+            .apply()
+        val manager=AppWidgetManager.getInstance(this)
+        val provider=android.content.ComponentName(this,NeonClockWidget::class.java)
+        val battery=registerReceiver(null,android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level=battery?.getIntExtra("level",-1) ?: -1
+        val scale=(battery?.getIntExtra("scale",100) ?: 100).coerceAtLeast(1)
+        val status=battery?.getIntExtra("status",0) ?: 0
+        val percent=if(level>=0) level*100/scale else -1
+        val update=Intent(this,NeonClockWidget::class.java).apply {
+            action=AppWidgetManager.ACTION_APPWIDGET_UPDATE
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS,intArrayOf(widgetId))
+        }
+        sendBroadcast(update)
+        Toast.makeText(this,"Настройки применены",Toast.LENGTH_SHORT).show()
+    }
+
+    private fun resetSettings() {
+        prefs.edit().clear().apply()
+        File(filesDir,"battery_$widgetId.png").delete()
+        size=58;colorMode=0;alignment=1;offsetX=0;offsetY=0;slant=12;glassOpacity=92
+        glassColor=Color.rgb(13,8,29);colonColor=Color.rgb(183,124,255);batteryStyle=0;dateFormat="EEE, d MMM"
+        caption.setText("")
+        applySettings()
+        recreate()
     }
 }
