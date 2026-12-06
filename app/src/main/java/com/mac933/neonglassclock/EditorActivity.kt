@@ -28,6 +28,7 @@ class EditorActivity : Activity() {
     private var colonColor = Color.rgb(183, 124, 255)
     private var batteryStyle = 0
     private var batteryImageMode = 0
+    private var batteryFillDirection = 0
     private var glassBorder = true
     private var dateFormat = "EEE, d MMM"
     private var dateSize = 16
@@ -106,7 +107,7 @@ class EditorActivity : Activity() {
             if (source != null) {
                 val levels = intArrayOf(20, 50, 100)
                 previewBatteryViews.forEachIndexed { index, image ->
-                    image.setImageBitmap(WidgetArt.batteryFromMask(source, levels[index], Color.rgb(32, 217, 255)))
+                    image.setImageBitmap(WidgetArt.batteryFromMask(source, levels[index], Color.rgb(32, 217, 255), batteryFillDirection))
                 }
                 source.recycle()
             }
@@ -131,7 +132,7 @@ class EditorActivity : Activity() {
         alignment=prefs.getInt("alignment",1); offsetX=prefs.getInt("offset_x",0); offsetY=prefs.getInt("offset_y",0)
         glassOpacity=prefs.getInt("glass_opacity",92)
         glassColor=prefs.getInt("glass_color",Color.rgb(13,8,29)); colonColor=prefs.getInt("colon_color",Color.rgb(183,124,255))
-        batteryStyle=prefs.getInt("battery_style",0); batteryImageMode=prefs.getInt("battery_image_mode",0); glassBorder=prefs.getBoolean("glass_border",true); dateFormat=prefs.getString("date_format","EEE, d MMM") ?: "EEE, d MMM"; dateSize=prefs.getInt("date_size",16); dateColor=prefs.getInt("date_color",Color.rgb(211,139,255)); batteryPercentColor=prefs.getInt("battery_percent_color",Color.WHITE)
+        batteryStyle=prefs.getInt("battery_style",0); batteryImageMode=prefs.getInt("battery_image_mode",0); batteryFillDirection=prefs.getInt("battery_fill_direction",0); glassBorder=prefs.getBoolean("glass_border",true); dateFormat=prefs.getString("date_format","EEE, d MMM") ?: "EEE, d MMM"; dateSize=prefs.getInt("date_size",16); dateColor=prefs.getInt("date_color",Color.rgb(211,139,255)); batteryPercentColor=prefs.getInt("battery_percent_color",Color.WHITE)
 
         root=LinearLayout(this).apply {
             orientation=LinearLayout.VERTICAL
@@ -183,6 +184,7 @@ class EditorActivity : Activity() {
         section("БАТАРЕЯ")
         addSpinner("Стиль индикатора",listOf("Классическая","Капсула","Неоновая","Сегментированная","Вертикальная","Круговая","Контурная линия","HUD-линия","Стеклянная","Заполненная"),batteryStyle){batteryStyle=it}
         addSpinner("Режим своего изображения",listOf("Показывать картинку как есть","Преобразовать силуэт в батарею"),batteryImageMode){batteryImageMode=it}
+        addSpinner("Направление заполнения",listOf("Слева направо","Справа налево","Снизу вверх","Сверху вниз"),batteryFillDirection){batteryFillDirection=it}
         root.addView(label("Для автоматического заполнения лучше подходит PNG с прозрачным фоном и цельным светлым силуэтом батареи."))
         addSpinner("Цвет процентов",listOf("Белый","Голубой","Лавандовый","Зелёный","Жёлтый"),listOf(Color.WHITE,Color.CYAN,Color.rgb(183,124,255),Color.GREEN,Color.YELLOW).indexOf(batteryPercentColor).coerceAtLeast(0)){
             batteryPercentColor=when(it){1->Color.CYAN;2->Color.rgb(183,124,255);3->Color.GREEN;4->Color.YELLOW;else->Color.WHITE}
@@ -272,7 +274,7 @@ class EditorActivity : Activity() {
             .putInt("clock_size",size).putInt("color_mode",colorMode).putInt("alignment",alignment)
             .putInt("offset_x",offsetX).putInt("offset_y",offsetY)
             .putInt("glass_opacity",glassOpacity).putInt("glass_color",glassColor)
-            .putInt("colon_color",colonColor).putInt("battery_style",batteryStyle).putInt("battery_image_mode",batteryImageMode).putBoolean("glass_border",glassBorder)
+            .putInt("colon_color",colonColor).putInt("battery_style",batteryStyle).putInt("battery_image_mode",batteryImageMode).putInt("battery_fill_direction",batteryFillDirection).putBoolean("glass_border",glassBorder)
             .putString("date_format",dateFormat).putInt("date_size",dateSize).putInt("date_color",dateColor).putInt("battery_percent_color",batteryPercentColor).putString("caption",caption.text.toString().take(32))
             .apply()
         val update=Intent(this,NeonClockWidget::class.java).apply {
@@ -287,7 +289,7 @@ class EditorActivity : Activity() {
         prefs.edit().clear().apply()
         File(filesDir,"battery_$widgetId.png").delete()
         size=58;colorMode=0;alignment=1;offsetX=0;offsetY=0;glassOpacity=92
-        glassColor=Color.rgb(13,8,29);colonColor=Color.rgb(183,124,255);batteryStyle=0;batteryImageMode=0;glassBorder=true;dateFormat="EEE, d MMM";dateSize=16;dateColor=Color.rgb(211,139,255);batteryPercentColor=Color.WHITE
+        glassColor=Color.rgb(13,8,29);colonColor=Color.rgb(183,124,255);batteryStyle=0;batteryImageMode=0;batteryFillDirection=0;glassBorder=true;dateFormat="EEE, d MMM";dateSize=16;dateColor=Color.rgb(211,139,255);batteryPercentColor=Color.WHITE
         caption.setText("")
         applySettings()
         recreate()
