@@ -226,13 +226,6 @@ class EditorActivity : Activity() {
             .putInt("colon_color",colonColor).putInt("battery_style",batteryStyle).putInt("battery_image_mode",batteryImageMode).putBoolean("glass_border",glassBorder)
             .putString("date_format",dateFormat).putInt("date_size",dateSize).putInt("date_color",dateColor).putInt("battery_percent_color",batteryPercentColor).putString("caption",caption.text.toString().take(32))
             .apply()
-        val manager=AppWidgetManager.getInstance(this)
-        val provider=android.content.ComponentName(this,NeonClockWidget::class.java)
-        val battery=registerReceiver(null,android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        val level=battery?.getIntExtra("level",-1) ?: -1
-        val scale=(battery?.getIntExtra("scale",100) ?: 100).coerceAtLeast(1)
-        val status=battery?.getIntExtra("status",0) ?: 0
-        val percent=if(level>=0) level*100/scale else -1
         val update=Intent(this,NeonClockWidget::class.java).apply {
             action=AppWidgetManager.ACTION_APPWIDGET_UPDATE
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS,intArrayOf(widgetId))
