@@ -1,6 +1,8 @@
 package com.mac933.neonglassclock
 
 import android.app.PendingIntent
+import android.app.AlarmManager
+import android.os.SystemClock
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
@@ -15,8 +17,15 @@ import android.widget.RemoteViews
 import java.io.File
 
 class NeonClockWidget : AppWidgetProvider() {
+    companion object {
+        private const val ACTION_REFRESH_BATTERY = "com.mac933.neonglassclock.ACTION_REFRESH_BATTERY"
+        private const val BATTERY_REFRESH_INTERVAL_MS = 5 * 60 * 1000L
+        private const val BATTERY_REFRESH_REQUEST = 9401
+    }
+
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         refreshWidgets(context, manager, ids)
+        scheduleBatteryRefresh(context)
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
@@ -26,15 +35,47 @@ class NeonClockWidget : AppWidgetProvider() {
             File(context.filesDir, "design_reference_" + id + ".png").delete()
         }
         super.onDeleted(context, appWidgetIds)
+        val manager = AppWidgetManager.getInstance(context)
+        if (manager.getAppWidgetIds(ComponentName(context, NeonClockWidget::class.java)).isEmpty()) {
+            cancelBatteryRefresh(context)
+        }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action == Intent.ACTION_POWER_CONNECTED || intent.action == Intent.ACTION_POWER_DISCONNECTED) {
+        if (intent.action == Intent.ACTION_POWER_CONNECTED || intent.action ==
+            Intent.ACTION_POWER_DISCONNECTED || intent.action == ACTION_REFRESH_BATTERY) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, NeonClockWidget::class.java))
-            refreshWidgets(context, manager, ids)
+            if (ids.isNotEmpty()) {
+                refreshWidgets(context, manager, ids)
+                scheduleBatteryRefresh(context)
+            } else cancelBatteryRefresh(context)
         }
+    }
+
+    // Lightweight one-shot alarm; no foreground service or permanent process.
+    // Android may defer it during Doze, but while awake it refreshes about every five minutes.
+    private fun scheduleBatteryRefresh(context: Context) {
+        val manager = AppWidgetManager.getInstance(context)
+        if (manager.getAppWidgetIds(ComponentName(context, NeonClockWidget::class.java)).isEmpty()) {
+            cancelBatteryRefresh(context)
+            return
+        }
+        val intent = Intent(context, NeonClockWidget::class.java).setAction(ACTION_REFRESH_BATTERY)
+        val pending = PendingIntent.getBroadcast(context, BATTERY_REFRESH_REQUEST, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val alarm = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        alarm.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME,
+            SystemClock.elapsedRealtime() + BATTERY_REFRESH_INTERVAL_MS, pending)
+    }
+
+    private fun cancelBatteryRefresh(context: Context) {
+        val intent = Intent(context, NeonClockWidget::class.java).setAction(ACTION_REFRESH_BATTERY)
+        val pending = PendingIntent.getBroadcast(context, BATTERY_REFRESH_REQUEST, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending)
+        pending.cancel()
     }
 
     private fun prefsFor(context: Context, id: Int) =
