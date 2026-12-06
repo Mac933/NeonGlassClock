@@ -75,6 +75,18 @@ class NeonClockWidget : AppWidgetProvider() {
             else -> Gravity.CENTER
         }
         views.setInt(R.id.clock_group, "setGravity", gravity)
+        val offsetX = prefs.getInt("offset_x", 0).coerceIn(-30, 30)
+        val offsetY = prefs.getInt("offset_y", 0).coerceIn(-20, 20)
+        val density = context.resources.displayMetrics.density
+        val xPx = (kotlin.math.abs(offsetX) * density).toInt()
+        val yPx = (kotlin.math.abs(offsetY) * density).toInt()
+        views.setViewPadding(
+            R.id.clock_group,
+            if (offsetX > 0) xPx else 0,
+            if (offsetY > 0) yPx else 0,
+            if (offsetX < 0) xPx else 0,
+            if (offsetY < 0) yPx else 0
+        )
 
         val caption = prefs.getString("caption", "") ?: ""
         views.setTextViewText(R.id.custom_caption, caption)
