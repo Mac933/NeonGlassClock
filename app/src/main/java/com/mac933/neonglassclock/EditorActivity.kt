@@ -18,6 +18,7 @@ import java.io.FileOutputStream
 class EditorActivity : Activity() {
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private var isStandalonePreview = false
+    private var isWidgetConfiguration = false
     private val prefs by lazy {
         getSharedPreferences(
             if (isStandalonePreview) "editor_preview_settings" else "widget_settings_$widgetId",
@@ -134,7 +135,9 @@ class EditorActivity : Activity() {
         // Allow opening the editor from the app launcher for a standalone preview.
         // Real widget instances continue to use their own positive AppWidgetId.
         isStandalonePreview = requestedWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID
+        isWidgetConfiguration = intent.action == AppWidgetManager.ACTION_APPWIDGET_CONFIGURE && !isStandalonePreview
         widgetId = if (isStandalonePreview) 0 else requestedWidgetId
+        if (isWidgetConfiguration) setResult(RESULT_CANCELED)
         window.statusBarColor=Color.rgb(13,10,28)
         window.navigationBarColor=Color.rgb(13,10,28)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
@@ -267,7 +270,7 @@ class EditorActivity : Activity() {
                 BitmapFactory.decodeStream(input, null, options)
             } ?: throw IllegalArgumentException("Не удалось открыть изображение")
             val normalized = normalizeBatteryImage(source)
-            FileOutputStream(File(filesDir,"battery_$widgetId.png")).use { out -> normalized.compress(Bitmap.CompressFormat.PNG,100,out) }
+            FileOutputStream(batteryImageFile()).use { out -> normalized.compress(Bitmap.CompressFormat.PNG,100,out) }
             source.recycle()
             normalized.recycle()
             batteryImageMode = 1
@@ -296,12 +299,17 @@ class EditorActivity : Activity() {
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS,intArrayOf(widgetId))
         }
         sendBroadcast(update)
+        if (isWidgetConfiguration) {
+            setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
+            finish()
+            return
+        }
         Toast.makeText(this,"Настройки применены",Toast.LENGTH_SHORT).show()
     }
 
     private fun resetSettings() {
         prefs.edit().clear().apply()
-        File(filesDir,"battery_$widgetId.png").delete()
+        batteryImageFile().delete()
         size=58;colorMode=0;alignment=1;offsetX=0;offsetY=0;glassOpacity=92
         glassColor=Color.rgb(13,8,29);colonColor=Color.rgb(183,124,255);batteryStyle=0;batteryImageMode=0;batteryFillDirection=0;glassBorder=true;dateFormat="EEE, d MMM";dateSize=16;dateColor=Color.rgb(211,139,255);batteryPercentColor=Color.WHITE
         caption.setText("")
