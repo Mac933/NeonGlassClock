@@ -27,6 +27,7 @@ class EditorActivity : Activity() {
     private var glassColor = Color.rgb(13, 8, 29)
     private var colonColor = Color.rgb(183, 124, 255)
     private var batteryStyle = 0
+    private var batteryImageMode = 0
     private var glassBorder = true
     private var dateFormat = "EEE, d MMM"
     private lateinit var root: LinearLayout
@@ -113,7 +114,7 @@ class EditorActivity : Activity() {
         alignment=prefs.getInt("alignment",1); offsetX=prefs.getInt("offset_x",0); offsetY=prefs.getInt("offset_y",0)
         glassOpacity=prefs.getInt("glass_opacity",92)
         glassColor=prefs.getInt("glass_color",Color.rgb(13,8,29)); colonColor=prefs.getInt("colon_color",Color.rgb(183,124,255))
-        batteryStyle=prefs.getInt("battery_style",0); glassBorder=prefs.getBoolean("glass_border",true); dateFormat=prefs.getString("date_format","EEE, d MMM") ?: "EEE, d MMM"
+        batteryStyle=prefs.getInt("battery_style",0); batteryImageMode=prefs.getInt("battery_image_mode",0); glassBorder=prefs.getBoolean("glass_border",true); dateFormat=prefs.getString("date_format","EEE, d MMM") ?: "EEE, d MMM"
 
         root=LinearLayout(this).apply {
             orientation=LinearLayout.VERTICAL
@@ -153,6 +154,8 @@ class EditorActivity : Activity() {
         }
         section("БАТАРЕЯ")
         addSpinner("Стиль индикатора",listOf("Классическая","Капсула","Неоновая","Сегментированная","Вертикальная","Круговая","Контурная линия","HUD-линия","Стеклянная","Заполненная"),batteryStyle){batteryStyle=it}
+        addSpinner("Режим своего изображения",listOf("Показывать картинку как есть","Преобразовать силуэт в батарею"),batteryImageMode){batteryImageMode=it}
+        root.addView(label("Для автоматического заполнения лучше подходит PNG с прозрачным фоном и цельным светлым силуэтом батареи."))
         addSlider("Размер процентов",12,30,prefs.getInt("battery_percent_size",22),{prefs.edit().putInt("battery_percent_size",it).apply()},{ "$it sp" })
         addButton("Загрузить своё изображение батареи") { openImagePicker() }
         addButton("Удалить своё изображение батареи") { File(filesDir,"battery_$widgetId.png").delete(); Toast.makeText(this,"Вернулся стандартный индикатор",Toast.LENGTH_SHORT).show(); applySettings() }
@@ -210,7 +213,7 @@ class EditorActivity : Activity() {
             .putInt("clock_size",size).putInt("color_mode",colorMode).putInt("alignment",alignment)
             .putInt("offset_x",offsetX).putInt("offset_y",offsetY)
             .putInt("glass_opacity",glassOpacity).putInt("glass_color",glassColor)
-            .putInt("colon_color",colonColor).putInt("battery_style",batteryStyle).putBoolean("glass_border",glassBorder)
+            .putInt("colon_color",colonColor).putInt("battery_style",batteryStyle).putInt("battery_image_mode",batteryImageMode).putBoolean("glass_border",glassBorder)
             .putString("date_format",dateFormat).putString("caption",caption.text.toString().take(32))
             .apply()
         val manager=AppWidgetManager.getInstance(this)
@@ -232,7 +235,7 @@ class EditorActivity : Activity() {
         prefs.edit().clear().apply()
         File(filesDir,"battery_$widgetId.png").delete()
         size=58;colorMode=0;alignment=1;offsetX=0;offsetY=0;glassOpacity=92
-        glassColor=Color.rgb(13,8,29);colonColor=Color.rgb(183,124,255);batteryStyle=0;glassBorder=true;dateFormat="EEE, d MMM"
+        glassColor=Color.rgb(13,8,29);colonColor=Color.rgb(183,124,255);batteryStyle=0;batteryImageMode=0;glassBorder=true;dateFormat="EEE, d MMM"
         caption.setText("")
         applySettings()
         recreate()
