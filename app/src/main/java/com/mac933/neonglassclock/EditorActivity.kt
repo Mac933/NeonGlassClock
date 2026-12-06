@@ -23,7 +23,6 @@ class EditorActivity : Activity() {
     private var alignment = 1
     private var offsetX = 0
     private var offsetY = 0
-    private var slant = 12
     private var glassOpacity = 92
     private var glassColor = Color.rgb(13, 8, 29)
     private var colonColor = Color.rgb(183, 124, 255)
@@ -36,7 +35,6 @@ class EditorActivity : Activity() {
     private lateinit var caption: EditText
     private lateinit var sizeLabel: TextView
     private lateinit var glassLabel: TextView
-    private lateinit var slantLabel: TextView
     private lateinit var xLabel: TextView
     private lateinit var yLabel: TextView
 
@@ -115,7 +113,7 @@ class EditorActivity : Activity() {
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         size=prefs.getInt("clock_size",58); colorMode=prefs.getInt("color_mode",0)
         alignment=prefs.getInt("alignment",1); offsetX=prefs.getInt("offset_x",0); offsetY=prefs.getInt("offset_y",0)
-        slant=prefs.getInt("slant",12); glassOpacity=prefs.getInt("glass_opacity",92)
+        glassOpacity=prefs.getInt("glass_opacity",92)
         glassColor=prefs.getInt("glass_color",Color.rgb(13,8,29)); colonColor=prefs.getInt("colon_color",Color.rgb(183,124,255))
         batteryStyle=prefs.getInt("battery_style",0); glassBorder=prefs.getBoolean("glass_border",true); dateFormat=prefs.getString("date_format","EEE, d MMM") ?: "EEE, d MMM"
 
@@ -134,7 +132,6 @@ class EditorActivity : Activity() {
         section("ЧАСЫ")
         sizeLabel=label("");root.addView(sizeLabel)
         addSlider("Размер",30,96,size,{size=it},{ "$it sp" })
-        addSlider("Наклон",0,25,slant,{slant=it},{ "$it%" })
         addSlider("Смещение по X",-30,30,offsetX,{offsetX=it},{ "$it dp" })
         addSlider("Смещение по Y",-20,20,offsetY,{offsetY=it},{ "$it dp" })
         addSpinner("Выравнивание",listOf("Слева","По центру","Справа"),alignment){alignment=it}
@@ -198,7 +195,7 @@ class EditorActivity : Activity() {
     private fun applySettings() {
         prefs.edit()
             .putInt("clock_size",size).putInt("color_mode",colorMode).putInt("alignment",alignment)
-            .putInt("offset_x",offsetX).putInt("offset_y",offsetY).putInt("slant",slant)
+            .putInt("offset_x",offsetX).putInt("offset_y",offsetY)
             .putInt("glass_opacity",glassOpacity).putInt("glass_color",glassColor)
             .putInt("colon_color",colonColor).putInt("battery_style",batteryStyle).putBoolean("glass_border",glassBorder)
             .putString("date_format",dateFormat).putString("caption",caption.text.toString().take(32))
@@ -221,7 +218,7 @@ class EditorActivity : Activity() {
     private fun resetSettings() {
         prefs.edit().clear().apply()
         File(filesDir,"battery_$widgetId.png").delete()
-        size=58;colorMode=0;alignment=1;offsetX=0;offsetY=0;slant=12;glassOpacity=92
+        size=58;colorMode=0;alignment=1;offsetX=0;offsetY=0;glassOpacity=92
         glassColor=Color.rgb(13,8,29);colonColor=Color.rgb(183,124,255);batteryStyle=0;glassBorder=true;dateFormat="EEE, d MMM"
         caption.setText("")
         applySettings()
