@@ -13,7 +13,7 @@ permissions:
   contents: read
 concurrency:
   group: neonglassclock-android-build
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -71,23 +71,35 @@ jobs:
           api-level: 30
           arch: x86_64
           profile: pixel_2
-          emulator-boot-timeout: 240
+          emulator-boot-timeout: 360
           emulator-port: 5554
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -camera-back none -gpu swiftshader_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -camera-back none -gpu swiftshader_indirect
           disable-animations: true
           disable-linux-hw-accel: auto
           script: |
             set -eux
             mkdir -p emulator-results
             adb devices -l
-            adb shell getprop sys.boot_completed | grep -q 1
+            adb wait-for-device
+            for attempt in $(seq 1 60); do
+              booted=$(adb shell getprop sys.boot_completed | tr -d '\r')
+              [ "$booted" = "1" ] && break
+              sleep 2
+            done
+            [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]
+            adb shell input keyevent 82 || true
+            adb shell settings put global window_animation_scale 0
+            adb shell settings put global transition_animation_scale 0
+            adb shell settings put global animator_duration_scale 0
             adb shell screencap -p /sdcard/boot.png
             adb pull /sdcard/boot.png emulator-results/boot.png
             adb install app/build/outputs/apk/debug/app-debug.apk
             adb logcat -c
             adb shell monkey -p com.mac933.neonglassclock 1
             sleep 5
-            adb shell am start -W -a android.appwidget.action.APPWIDGET_CONFIGURE -n com.mac933.neonglassclock/.EditorActivity --ei appWidgetId 123
+            config_start=$(adb shell am start -W -a android.appwidget.action.APPWIDGET_CONFIGURE -n com.mac933.neonglassclock/.EditorActivity --ei appWidgetId 123)
+            echo "$config_start" | tee emulator-results/configuration-start.txt
+            echo "$config_start" | grep -q "Status: ok"
             sleep 3
             adb shell dumpsys activity activities > emulator-results/configuration-activities.txt
             grep -q "mResumedActivity.*com.mac933.neonglassclock" emulator-results/configuration-activities.txt
