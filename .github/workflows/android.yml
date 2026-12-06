@@ -36,7 +36,7 @@ jobs:
           cache-read-only: false
       - name: Run fast checks and build debug APK
         run: |
-          gradle testDebugUnitTest assembleDebug --build-cache --parallel --stacktrace
+          gradle -PversionCode="$GITHUB_RUN_NUMBER" -PversionName="1.0.$GITHUB_RUN_NUMBER" testDebugUnitTest assembleDebug --build-cache --parallel --stacktrace
       - name: Verify APK output
         run: test -s app/build/outputs/apk/debug/app-debug.apk
       - name: Build signed release APK when signing secrets are configured
@@ -51,7 +51,7 @@ jobs:
             exit 0
           fi
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/neonglass-release.jks"
-          ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/neonglass-release.jks" gradle assembleRelease --build-cache --parallel
+          ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/neonglass-release.jks" gradle -PversionCode="$GITHUB_RUN_NUMBER" -PversionName="1.0.$GITHUB_RUN_NUMBER" assembleRelease --build-cache --parallel
           test -s app/build/outputs/apk/release/app-release.apk
       - name: Upload signed release APK
         if: ${{ always() }}
