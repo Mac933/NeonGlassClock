@@ -72,12 +72,13 @@
                 android:shadowDy="0"
                 android:shadowRadius="14" />
         </LinearLayout>
-        <View
+        <TextView
             android:layout_width="1dp"
             android:layout_height="match_parent"
             android:layout_marginStart="6dp"
             android:layout_marginEnd="8dp"
-            android:background="#7749DFFF" />
+            android:background="#7749DFFF"
+            android:text="" />
         <LinearLayout
             android:layout_width="64dp"
             android:layout_height="match_parent"
