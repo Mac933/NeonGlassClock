@@ -28,6 +28,7 @@ class EditorActivity : Activity() {
     private var glassColor = Color.rgb(13, 8, 29)
     private var colonColor = Color.rgb(183, 124, 255)
     private var batteryStyle = 0
+    private var glassBorder = true
     private var dateFormat = "EEE, d MMM"
     private lateinit var root: LinearLayout
     private lateinit var previewClock: TextView
@@ -116,7 +117,7 @@ class EditorActivity : Activity() {
         alignment=prefs.getInt("alignment",1); offsetX=prefs.getInt("offset_x",0); offsetY=prefs.getInt("offset_y",0)
         slant=prefs.getInt("slant",12); glassOpacity=prefs.getInt("glass_opacity",92)
         glassColor=prefs.getInt("glass_color",Color.rgb(13,8,29)); colonColor=prefs.getInt("colon_color",Color.rgb(183,124,255))
-        batteryStyle=prefs.getInt("battery_style",0); dateFormat=prefs.getString("date_format","EEE, d MMM") ?: "EEE, d MMM"
+        batteryStyle=prefs.getInt("battery_style",0); glassBorder=prefs.getBoolean("glass_border",true); dateFormat=prefs.getString("date_format","EEE, d MMM") ?: "EEE, d MMM"
 
         root=LinearLayout(this).apply {
             orientation=LinearLayout.VERTICAL
@@ -146,7 +147,7 @@ class EditorActivity : Activity() {
         addSpinner("Цвет стекла",listOf("Тёмно-фиолетовый","Чёрный","Синий","Изумрудный","Бордовый"),0){
             glassColor=when(it){1->Color.BLACK;2->Color.rgb(5,20,48);3->Color.rgb(5,35,30);4->Color.rgb(45,8,25);else->Color.rgb(13,8,29)}
         }
-        addSpinner("Обводка стекла",listOf("Включена","Выключена"),if(prefs.getBoolean("glass_border",true))0 else 1){}
+        addSpinner("Обводка стекла",listOf("Включена","Выключена"),if(glassBorder)0 else 1){glassBorder=it==0}
         section("ДАТА")
         addSpinner("Формат даты",listOf("Вс, 6 дек","06.12.2026","06/12/2026","Воскресенье • 6 декабря","6 DEC 2026","Dec 6, 2026"),
             listOf("EEE, d MMM","dd.MM.yyyy","dd/MM/yyyy","EEEE • d MMMM","d MMM yyyy","MMM d, yyyy").indexOf(dateFormat).coerceAtLeast(0)){
@@ -199,7 +200,7 @@ class EditorActivity : Activity() {
             .putInt("clock_size",size).putInt("color_mode",colorMode).putInt("alignment",alignment)
             .putInt("offset_x",offsetX).putInt("offset_y",offsetY).putInt("slant",slant)
             .putInt("glass_opacity",glassOpacity).putInt("glass_color",glassColor)
-            .putInt("colon_color",colonColor).putInt("battery_style",batteryStyle)
+            .putInt("colon_color",colonColor).putInt("battery_style",batteryStyle).putBoolean("glass_border",glassBorder)
             .putString("date_format",dateFormat).putString("caption",caption.text.toString().take(32))
             .apply()
         val manager=AppWidgetManager.getInstance(this)
@@ -221,7 +222,7 @@ class EditorActivity : Activity() {
         prefs.edit().clear().apply()
         File(filesDir,"battery_$widgetId.png").delete()
         size=58;colorMode=0;alignment=1;offsetX=0;offsetY=0;slant=12;glassOpacity=92
-        glassColor=Color.rgb(13,8,29);colonColor=Color.rgb(183,124,255);batteryStyle=0;dateFormat="EEE, d MMM"
+        glassColor=Color.rgb(13,8,29);colonColor=Color.rgb(183,124,255);batteryStyle=0;glassBorder=true;dateFormat="EEE, d MMM"
         caption.setText("")
         applySettings()
         recreate()
