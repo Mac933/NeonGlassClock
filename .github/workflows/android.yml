@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       run_emulator:
-        description: "Run the full Android emulator smoke test"
+        description: "Run the full Android emulator smoke test, including editor launch"
         required: false
         type: boolean
         default: true
