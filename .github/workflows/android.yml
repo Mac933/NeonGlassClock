@@ -104,6 +104,15 @@ jobs:
             adb shell dumpsys activity activities > emulator-results/activities.txt
             grep -Eq '(mResumedActivity|topResumedActivity).*com\.mac933\.neonglassclock' emulator-results/activities.txt || { echo "App Activity did not return to resumed state. Activity dump follows:"; cat emulator-results/activities.txt; exit 1; }
             adb exec-out screencap -p > emulator-results/launch.png
+            # Explore the emulator launcher widget picker so the next test can
+            # exercise a real host-created widget instead of a fabricated ID.
+            adb shell input keyevent 3
+            sleep 2
+            adb shell input swipe 180 700 180 700 1200
+            sleep 2
+            adb shell uiautomator dump /sdcard/launcher-longpress.xml
+            adb pull /sdcard/launcher-longpress.xml emulator-results/launcher-longpress.xml
+            adb exec-out screencap -p > emulator-results/launcher-longpress.png
             adb logcat -d -t 5000 > emulator-results/logcat.txt
             grep -Eq "FATAL EXCEPTION|Process: com.mac933.neonglassclock" emulator-results/logcat.txt && exit 1 || true
       - name: Upload emulator results
