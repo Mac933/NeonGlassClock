@@ -16,22 +16,55 @@
         android:textSize="13sp"
         android:letterSpacing="0.08"
         android:fontFamily="sans-serif-medium" />
-    <TextClock
-        android:id="@+id/time_text"
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:format12Hour="hh:mm"
-        android:format24Hour="HH:mm"
-        android:textColor="#FFFFFF"
-        android:textSize="42sp"
-        android:textStyle="bold|italic"
-        android:fontFamily="sans-serif-condensed"
-        android:shadowColor="#8B3DFF"
-        android:shadowDx="0"
-        android:shadowDy="0"
-        android:shadowRadius="10" />
+        android:gravity="center"
+        android:orientation="horizontal">
+        <TextClock
+            android:id="@+id/time_hours"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="hh"
+            android:format24Hour="HH"
+            android:textColor="#B56BFF"
+            android:textSize="42sp"
+            android:textStyle="bold|italic"
+            android:fontFamily="sans-serif-condensed"
+            android:shadowColor="#8B3DFF"
+            android:shadowDx="0"
+            android:shadowDy="0"
+            android:shadowRadius="10" />
+        <TextClock
+            android:id="@+id/time_colon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour=":"
+            android:format24Hour=":"
+            android:textColor="#D8A5FF"
+            android:textSize="42sp"
+            android:textStyle="bold"
+            android:shadowColor="#D8A5FF"
+            android:shadowDx="0"
+            android:shadowDy="0"
+            android:shadowRadius="12" />
+        <TextClock
+            android:id="@+id/time_minutes"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="mm"
+            android:format24Hour="mm"
+            android:textColor="#48DFFF"
+            android:textSize="42sp"
+            android:textStyle="bold|italic"
+            android:fontFamily="sans-serif-condensed"
+            android:shadowColor="#00CFFF"
+            android:shadowDx="0"
+            android:shadowDy="0"
+            android:shadowRadius="10" />
+    </LinearLayout>
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal">
@@ -41,24 +74,23 @@
             android:layout_height="wrap_content"
             android:text="--%"
             android:textColor="#D6F8FF"
-            android:textSize="11sp"
-            android:paddingEnd="8dp" />
+            android:textSize="10sp"
+            android:paddingEnd="6dp" />
         <ProgressBar
             android:id="@+id/battery_bar"
             style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="0dp"
-            android:layout_height="5dp"
-            android:layout_weight="1"
+            android:layout_width="110dp"
+            android:layout_height="4dp"
             android:max="100"
             android:progress="0"
             android:progressDrawable="@drawable/battery_progress" />
         <TextView
             android:id="@+id/charging_status"
-            android:layout_width="wrap_content"
+            android:layout_width="16dp"
             android:layout_height="wrap_content"
-            android:text="⚡"
             android:textColor="#777777"
-            android:textSize="15sp"
-            android:paddingStart="7dp" />
+            android:textSize="13sp"
+            android:gravity="center"
+            android:paddingStart="4dp" />
     </LinearLayout>
 </LinearLayout>
