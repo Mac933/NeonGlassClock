@@ -89,6 +89,11 @@ jobs:
             sleep 5
             adb shell am start -W -a android.appwidget.action.APPWIDGET_CONFIGURE -n com.mac933.neonglassclock/.EditorActivity --ei appWidgetId 123
             sleep 3
+            adb shell dumpsys activity activities > emulator-results/configuration-activities.txt
+            grep -q "mResumedActivity.*com.mac933.neonglassclock" emulator-results/configuration-activities.txt
+            adb exec-out screencap -p > emulator-results/widget-configuration.png
+            adb shell input keyevent 4
+            sleep 2
             adb shell dumpsys activity activities > emulator-results/activities.txt
             grep -q "mResumedActivity.*com.mac933.neonglassclock" emulator-results/activities.txt
             adb exec-out screencap -p > emulator-results/launch.png
