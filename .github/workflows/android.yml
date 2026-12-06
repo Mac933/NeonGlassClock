@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       run_emulator:
-        description: "Run the full Android emulator smoke test, including editor launch"
+        description: "Run Android emulator smoke test, including widget configuration launch"
         required: false
         type: boolean
         default: true
@@ -87,6 +87,8 @@ jobs:
             adb logcat -c
             adb shell monkey -p com.mac933.neonglassclock 1
             sleep 5
+            adb shell am start -W -a android.appwidget.action.APPWIDGET_CONFIGURE -n com.mac933.neonglassclock/.EditorActivity --ei appWidgetId 123
+            sleep 3
             adb shell dumpsys activity activities > emulator-results/activities.txt
             grep -q "mResumedActivity.*com.mac933.neonglassclock" emulator-results/activities.txt
             adb exec-out screencap -p > emulator-results/launch.png
