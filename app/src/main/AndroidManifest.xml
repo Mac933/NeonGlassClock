@@ -1,13 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="NeonGlassClock" android:theme="@android:style/Theme.Material.Light.NoActionBar">
-        <activity android:name=".EditorActivity" android:exported="true" android:label="NeonGlassClock Editor" />
-        <receiver android:name=".NeonClockWidget" android:exported="true">
+    <application
+        android:label="NeonGlassClock"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".EditorActivity"
+            android:exported="true"
+            android:label="NeonGlassClock Editor" />
+        <receiver
+            android:name=".NeonClockWidget"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.BATTERY_CHANGED" />
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
             </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/neon_clock_widget_info" />
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/neon_clock_widget_info" />
         </receiver>
     </application>
 </manifest>
