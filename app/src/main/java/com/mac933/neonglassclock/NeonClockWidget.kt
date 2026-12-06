@@ -58,8 +58,11 @@ class NeonClockWidget : AppWidgetProvider() {
 
     private fun batteryColor(percent: Int): Int {
         val p = percent.coerceIn(0, 100)
-        return if (p <= 50) Color.rgb(255, (220 * p / 50f).toInt(), 0)
-        else Color.rgb((255 - 195 * (p - 50) / 50f).toInt(), 220, (90 * (p - 50) / 50f).toInt())
+        return when {
+            p < 25 -> Color.rgb(255, 45 + (p * 2), 35)
+            p < 60 -> Color.rgb(255, 180 + (p - 25), 20)
+            else -> Color.rgb((180 - (p - 60) * 4).coerceAtLeast(0), 235, 75 + ((p - 60) * 3).coerceAtMost(60))
+        }
     }
 
     private fun update(context: Context, manager: AppWidgetManager, id: Int, percent: Int, status: Int) {
