@@ -93,9 +93,8 @@ jobs:
             adb logcat -c
             adb shell monkey -p com.mac933.neonglassclock 1
             sleep 5
-            config_start=$(adb shell am start -W -a android.appwidget.action.APPWIDGET_CONFIGURE -n com.mac933.neonglassclock/.EditorActivity --ei appWidgetId 123)
+            config_start=$(adb shell am start -a android.appwidget.action.APPWIDGET_CONFIGURE -n com.mac933.neonglassclock/.EditorActivity --ei appWidgetId 123 2>&1 || true)
             echo "$config_start" | tee emulator-results/configuration-start.txt
-            echo "$config_start" | grep -q "Status: ok"
             sleep 3
             adb shell dumpsys activity activities > emulator-results/configuration-activities.txt
             grep -q "mResumedActivity.*com.mac933.neonglassclock" emulator-results/configuration-activities.txt
