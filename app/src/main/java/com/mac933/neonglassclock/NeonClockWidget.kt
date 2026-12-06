@@ -87,10 +87,6 @@ class NeonClockWidget : AppWidgetProvider() {
         views.setTextColor(R.id.time_hours, hoursColor)
         views.setTextColor(R.id.time_minutes, minutesColor)
         views.setTextColor(R.id.time_colon, prefs.getInt("colon_color", if (mode == 2) Color.LTGRAY else Color.rgb(183, 124, 255)))
-        val slant = prefs.getInt("slant", 12).coerceIn(0, 25) / 100f
-        views.setFloat(R.id.time_hours, "setTextSkewX", -slant)
-        views.setFloat(R.id.time_colon, "setTextSkewX", -slant)
-        views.setFloat(R.id.time_minutes, "setTextSkewX", -slant)
         val gravity = when (alignment) {
             0 -> Gravity.CENTER_VERTICAL or Gravity.LEFT
             2 -> Gravity.CENTER_VERTICAL or Gravity.RIGHT
