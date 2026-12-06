@@ -3,10 +3,10 @@ package com.mac933.neonglassclock
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Build
 import android.view.Gravity
@@ -20,13 +20,15 @@ class NeonClockWidget : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action == Intent.ACTION_POWER_CONNECTED ||
-            intent.action == Intent.ACTION_POWER_DISCONNECTED) {
+        if (intent.action == Intent.ACTION_POWER_CONNECTED || intent.action == Intent.ACTION_POWER_DISCONNECTED) {
             val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(android.content.ComponentName(context, NeonClockWidget::class.java))
+            val ids = manager.getAppWidgetIds(ComponentName(context, NeonClockWidget::class.java))
             refreshWidgets(context, manager, ids)
         }
     }
+
+    private fun prefsFor(context: Context, id: Int) =
+        context.getSharedPreferences("widget_settings_$id", Context.MODE_PRIVATE)
 
     private fun refreshWidgets(context: Context, manager: AppWidgetManager, ids: IntArray) {
         if (ids.isEmpty()) return
@@ -35,22 +37,33 @@ class NeonClockWidget : AppWidgetProvider() {
         val scale = (battery?.getIntExtra("scale", 100) ?: 100).coerceAtLeast(1)
         val status = battery?.getIntExtra("status", 0) ?: 0
         val percent = if (level >= 0) (level * 100 / scale).coerceIn(0, 100) else -1
-        ids.forEach { update(context, manager, it, percent, status) }
+        ids.forEach { id ->
+            val prefs = prefsFor(context, id)
+            if (!prefs.contains("clock_size")) {
+                val legacy = context.getSharedPreferences("widget_settings", Context.MODE_PRIVATE)
+                prefs.edit()
+                    .putInt("clock_size", legacy.getInt("clock_size", 58))
+                    .putInt("color_mode", legacy.getInt("color_mode", 0))
+                    .putInt("alignment", legacy.getInt("alignment", 1))
+                    .putInt("offset_x", legacy.getInt("offset_x", 0))
+                    .putInt("offset_y", legacy.getInt("offset_y", 0))
+                    .putString("caption", legacy.getString("caption", ""))
+                    .apply()
+            }
+            update(context, manager, id, percent, status)
+        }
     }
 
     private fun batteryColor(percent: Int): Int {
         val p = percent.coerceIn(0, 100)
-        return if (p <= 50) {
-            Color.rgb(255, (220 * p / 50f).toInt(), 0)
-        } else {
-            Color.rgb((255 - 195 * (p - 50) / 50f).toInt(), 220, (90 * (p - 50) / 50f).toInt())
-        }
+        return if (p <= 50) Color.rgb(255, (220 * p / 50f).toInt(), 0)
+        else Color.rgb((255 - 195 * (p - 50) / 50f).toInt(), 220, (90 * (p - 50) / 50f).toInt())
     }
 
     private fun update(context: Context, manager: AppWidgetManager, id: Int, percent: Int, status: Int) {
-        val prefs = context.getSharedPreferences("widget_settings", Context.MODE_PRIVATE)
+        val prefs = prefsFor(context, id)
         val views = RemoteViews(context.packageName, R.layout.neon_clock_widget)
-        val size = prefs.getInt("clock_size", 58).coerceIn(34, 88).toFloat()
+        val size = prefs.getInt("clock_size", 58).coerceIn(30, 96).toFloat()
         val mode = prefs.getInt("color_mode", 0)
         val alignment = prefs.getInt("alignment", 1)
         val hoursColor = when (mode) {
@@ -68,7 +81,11 @@ class NeonClockWidget : AppWidgetProvider() {
         views.setTextViewTextSize(R.id.time_minutes, 2, size)
         views.setTextColor(R.id.time_hours, hoursColor)
         views.setTextColor(R.id.time_minutes, minutesColor)
-        views.setTextColor(R.id.time_colon, if (mode == 2) Color.LTGRAY else Color.rgb(183, 124, 255))
+        views.setTextColor(R.id.time_colon, prefs.getInt("colon_color", if (mode == 2) Color.LTGRAY else Color.rgb(183, 124, 255)))
+        val slant = prefs.getInt("slant", 12).coerceIn(0, 25) / 100f
+        views.setFloat(R.id.time_hours, "setTextSkewX", -slant)
+        views.setFloat(R.id.time_colon, "setTextSkewX", -slant)
+        views.setFloat(R.id.time_minutes, "setTextSkewX", -slant)
         val gravity = when (alignment) {
             0 -> Gravity.CENTER_VERTICAL or Gravity.LEFT
             2 -> Gravity.CENTER_VERTICAL or Gravity.RIGHT
@@ -80,39 +97,44 @@ class NeonClockWidget : AppWidgetProvider() {
         val density = context.resources.displayMetrics.density
         val xPx = (kotlin.math.abs(offsetX) * density).toInt()
         val yPx = (kotlin.math.abs(offsetY) * density).toInt()
-        views.setViewPadding(
-            R.id.clock_group,
-            if (offsetX > 0) xPx else 0,
-            if (offsetY > 0) yPx else 0,
-            if (offsetX < 0) xPx else 0,
-            if (offsetY < 0) yPx else 0
-        )
+        views.setViewPadding(R.id.clock_group,
+            if (offsetX > 0) xPx else 0, if (offsetY > 0) yPx else 0,
+            if (offsetX < 0) xPx else 0, if (offsetY < 0) yPx else 0)
+
+        val dateFormat = prefs.getString("date_format", "EEE, d MMM") ?: "EEE, d MMM"
+        views.setCharSequence(R.id.date_text, "setFormat24Hour", dateFormat)
+        views.setCharSequence(R.id.date_text, "setFormat12Hour", dateFormat)
+        views.setTextColor(R.id.date_text, prefs.getInt("date_color", Color.rgb(211,139,255)))
+        views.setTextViewTextSize(R.id.date_text, 2, prefs.getInt("date_size", 16).coerceIn(10,24).toFloat())
 
         val caption = prefs.getString("caption", "") ?: ""
         views.setTextViewText(R.id.custom_caption, caption)
         views.setViewVisibility(R.id.custom_caption, if (caption.isBlank()) View.GONE else View.VISIBLE)
 
+        val opacity = prefs.getInt("glass_opacity", 92).coerceIn(0,100)
+        val glassColor = prefs.getInt("glass_color", Color.rgb(13, 8, 29))
+        val radius = prefs.getInt("glass_radius", 22).coerceIn(0,40).toFloat() * density
+        val glass = WidgetArt.glass(480, 240, glassColor, opacity, radius * (480f / (context.resources.displayMetrics.widthPixels.coerceAtLeast(1))), prefs.getBoolean("glass_border", true))
+        views.setImageViewBitmap(R.id.glass_background, glass)
+
         views.setTextViewText(R.id.battery_percent, if (percent >= 0) "$percent%" else "--%")
+        views.setTextViewTextSize(R.id.battery_percent, 2, prefs.getInt("battery_percent_size", 22).coerceIn(12,30).toFloat())
+        val batteryStyle = prefs.getInt("battery_style", 0).coerceIn(0,9)
+        val customBatteryColor = prefs.getInt("battery_color", batteryColor(percent.coerceAtLeast(0)))
+        val batteryBitmap = WidgetArt.battery(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor)
+        views.setImageViewBitmap(R.id.battery_visual, batteryBitmap)
         val charging = status == 2 || status == 5
-        views.setProgressBar(R.id.battery_progress, 100, percent.coerceAtLeast(0), false)
         views.setTextViewText(R.id.battery_icon, "⚡")
         views.setViewVisibility(R.id.battery_icon, if (charging) View.VISIBLE else View.GONE)
-        if (Build.VERSION.SDK_INT >= 31) {
-            views.setColorStateList(
-                R.id.battery_progress,
-                "setProgressTintList",
-                ColorStateList.valueOf(batteryColor(percent.coerceAtLeast(0)))
-            )
-        }
         views.setTextViewText(R.id.charging_status, if (charging) "Charging" else "")
         views.setViewVisibility(R.id.charging_status, if (charging) View.VISIBLE else View.GONE)
 
         val edit = PendingIntent.getActivity(
-            context, id, Intent(context, EditorActivity::class.java),
+            context, id, Intent(context, EditorActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         views.setOnClickPendingIntent(R.id.time_row, edit)
-        views.setOnClickPendingIntent(R.id.battery_icon, edit)
+        views.setOnClickPendingIntent(R.id.battery_visual, edit)
         views.setOnClickPendingIntent(R.id.battery_percent, edit)
         manager.updateAppWidget(id, views)
     }
