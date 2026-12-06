@@ -8,12 +8,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Color
-import android.os.Build
-import android.view.Gravity
 import android.graphics.BitmapFactory
-import java.io.File
+import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
+import java.io.File
 
 class NeonClockWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -155,9 +154,13 @@ class NeonClockWidget : AppWidgetProvider() {
             context, id, Intent(context, EditorActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        views.setOnClickPendingIntent(R.id.time_row, edit)
-        views.setOnClickPendingIntent(R.id.battery_visual, edit)
-        views.setOnClickPendingIntent(R.id.battery_percent, edit)
+        // Apply the same editor action to the root and visible content; some launchers
+        // do not reliably dispatch clicks from nested RemoteViews containers.
+        listOf(
+            R.id.widget_root, R.id.widget_content, R.id.time_row, R.id.clock_group,
+            R.id.time_hours, R.id.time_colon, R.id.time_minutes, R.id.date_text,
+            R.id.battery_visual, R.id.battery_percent, R.id.custom_caption
+        ).forEach { views.setOnClickPendingIntent(it, edit) }
         manager.updateAppWidget(id, views)
     }
 }
