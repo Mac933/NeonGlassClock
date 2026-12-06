@@ -6,7 +6,12 @@
         <activity
             android:name=".EditorActivity"
             android:exported="true"
-            android:label="NeonGlassClock Editor" />
+            android:label="NeonGlassClock Editor">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
         <receiver
             android:name=".NeonClockWidget"
             android:exported="true">
