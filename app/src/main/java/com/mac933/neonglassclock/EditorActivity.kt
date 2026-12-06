@@ -433,7 +433,7 @@ class EditorActivity : Activity() {
             contentResolver.openInputStream(data.data!!).use { input -> BitmapFactory.decodeStream(input, null, bounds) }
             if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IllegalArgumentException("Не удалось прочитать размеры изображения")
             val sample = maxOf(1, maxOf(bounds.outWidth / 1024, bounds.outHeight / 1024))
-            val options = BitmapFactory.Options().apply { inSampleSize = sample }
+            val options = BitmapFactory.Options().apply { inSampleSize = sample; inMutable = true }
             val source = contentResolver.openInputStream(data.data!!).use { input ->
                 BitmapFactory.decodeStream(input, null, options)
             } ?: throw IllegalArgumentException("Не удалось открыть изображение")
