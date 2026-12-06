@@ -112,17 +112,22 @@ class EditorActivity : Activity() {
         previewCaption.text=caption.text.toString().take(32)
         previewCaption.visibility=if(previewCaption.text.isBlank()) View.GONE else View.VISIBLE
         val importedFile = batteryImageFile()
-        if (::previewBatteryViews.isInitialized && importedFile.exists() && batteryImageMode == 1) {
-            val source = BitmapFactory.decodeFile(importedFile.absolutePath)
-            if (source != null) {
-                val levels = intArrayOf(20, 50, 100)
-                previewBatteryViews.forEachIndexed { index, image ->
-                    image.setImageBitmap(WidgetArt.batteryFromMask(source, levels[index], Color.rgb(32, 217, 255), batteryFillDirection))
+        if (::previewBatteryViews.isInitialized) {
+            if (importedFile.exists() && batteryImageMode == 1) {
+                val source = BitmapFactory.decodeFile(importedFile.absolutePath)
+                if (source != null) {
+                    val levels = intArrayOf(15, 50, 100)
+                    previewBatteryViews.forEachIndexed { index, image ->
+                        image.setImageBitmap(WidgetArt.batteryFromMask(source, levels[index], Color.rgb(32, 217, 255), batteryFillDirection))
+                    }
+                    source.recycle()
                 }
-                source.recycle()
+            } else {
+                val levels = intArrayOf(15, 50, 100)
+                previewBatteryViews.forEachIndexed { index, image ->
+                    image.setImageBitmap(WidgetArt.battery(144, 96, levels[index], batteryStyle, Color.rgb(32, 217, 255)))
+                }
             }
-        } else if (::previewBatteryViews.isInitialized) {
-            previewBatteryViews.forEach { it.setImageDrawable(null) }
         }
         sizeLabel.text="Размер часов: $size sp"
         glassLabel.text="Прозрачность стекла: $glassOpacity%"
@@ -210,7 +215,7 @@ class EditorActivity : Activity() {
             dateFormat=listOf("EEE, d MMM","dd.MM.yyyy","dd/MM/yyyy","EEEE • d MMMM","d MMM yyyy","MMM d, yyyy")[it]
         }
         section("БАТАРЕЯ")
-        addSpinner("Стиль индикатора",listOf("Классическая","Капсула","Неоновая","Сегментированная","Вертикальная","Круговая","Контурная линия","HUD-линия","Стеклянная","Заполненная"),batteryStyle){batteryStyle=it}
+        addBatteryStylePicker()
         addSpinner("Режим своего изображения",listOf("Показывать картинку как есть","Преобразовать силуэт в батарею"),batteryImageMode){batteryImageMode=it}
         addSpinner("Направление заполнения",listOf("Слева направо","Справа налево","Снизу вверх","Сверху вниз"),batteryFillDirection){batteryFillDirection=it}
         root.addView(label("Для автоматического заполнения лучше подходит PNG с прозрачным фоном и цельным светлым силуэтом батареи."))
@@ -246,6 +251,36 @@ class EditorActivity : Activity() {
         setContentView(ScrollView(this).apply { isFillViewport=true;addView(root) })
     }
 
+    private fun addBatteryStylePicker() {
+        root.addView(label("Стиль индикатора — нажми на вариант, чтобы выбрать"))
+        val names = listOf("Классическая", "Капсула", "Неоновая", "Сегментированная", "Вертикальная",
+            "Круговая", "Контурная линия", "HUD-линия", "Стеклянная", "Заполненная")
+        names.forEachIndexed { index, name ->
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(8), dp(3), dp(8), dp(3))
+                setBackgroundColor(if (batteryStyle == index) Color.rgb(49, 37, 76) else Color.TRANSPARENT)
+            }
+            val sample = ImageView(this).apply {
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setImageBitmap(WidgetArt.battery(144, 96, 62, index, Color.rgb(32, 217, 255)))
+            }
+            item.addView(sample, LinearLayout.LayoutParams(dp(104), dp(52)))
+            val title = TextView(this).apply {
+                text = name; textSize = 15f; setTextColor(Color.WHITE); setPadding(dp(12), 0, 0, 0)
+            }
+            item.addView(title, LinearLayout.LayoutParams(0, dp(52), 1f))
+            item.setOnClickListener {
+                batteryStyle = index
+                batteryImageMode = 0
+                refreshPreview()
+                Toast.makeText(this, "$name — выбран", Toast.LENGTH_SHORT).show()
+            }
+            root.addView(item)
+        }
+    }
+
     private fun normalizeBatteryImage(source: Bitmap): Bitmap {
         var minX = source.width
         var minY = source.height
@@ -264,8 +299,49 @@ class EditorActivity : Activity() {
                 }
             }
         }
-        val cropped = if (hasTransparentPixels && maxX >= minX && maxY >= minY)
-            Bitmap.createBitmap(source, minX, minY, maxX - minX + 1, maxY - minY + 1) else source
+        // For JPEGs with a black canvas, make only edge-connected dark pixels transparent.
+        // Enclosed dark details remain intact.
+        if (!hasTransparentPixels) {
+            val width = source.width
+            val height = source.height
+            val total = width * height
+            val visited = BooleanArray(total)
+            val queue = IntArray(total)
+            var head = 0
+            var tail = 0
+            fun background(pixel: Int): Boolean {
+                val r = Color.red(pixel); val g = Color.green(pixel); val b = Color.blue(pixel)
+                return maxOf(r, g, b) < 90 && maxOf(r, g, b) - minOf(r, g, b) < 65
+            }
+            fun seed(index: Int) {
+                if (!visited[index] && background(source.getPixel(index % width, index / width))) {
+                    visited[index] = true; queue[tail++] = index
+                }
+            }
+            for (x in 0 until width) { seed(x); seed((height - 1) * width + x) }
+            for (y in 0 until height) { seed(y * width); seed(y * width + width - 1) }
+            while (head < tail) {
+                val index = queue[head++]
+                val x = index % width; val y = index / width
+                val neighbors = intArrayOf(if (x > 0) index - 1 else -1, if (x + 1 < width) index + 1 else -1,
+                    if (y > 0) index - width else -1, if (y + 1 < height) index + width else -1)
+                neighbors.forEach { next ->
+                    if (next >= 0 && !visited[next] && background(source.getPixel(next % width, next / width))) {
+                        visited[next] = true; queue[tail++] = next
+                    }
+                }
+            }
+            for (index in 0 until total) if (visited[index]) source.setPixel(index % width, index / width, Color.TRANSPARENT)
+        }
+        var cropLeft = source.width; var cropTop = source.height; var cropRight = -1; var cropBottom = -1
+        for (y in 0 until source.height) for (x in 0 until source.width) {
+            if (Color.alpha(source.getPixel(x, y)) > 8) {
+                cropLeft = minOf(cropLeft, x); cropTop = minOf(cropTop, y)
+                cropRight = maxOf(cropRight, x); cropBottom = maxOf(cropBottom, y)
+            }
+        }
+        val cropped = if (cropRight >= cropLeft && cropBottom >= cropTop)
+            Bitmap.createBitmap(source, cropLeft, cropTop, cropRight - cropLeft + 1, cropBottom - cropTop + 1) else source
         val target = Bitmap.createBitmap(256, 128, Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(target)
         val scale = minOf(244f / cropped.width, 116f / cropped.height)

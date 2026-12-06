@@ -178,7 +178,7 @@ class NeonClockWidget : AppWidgetProvider() {
             if (imported == null) {
                 WidgetArt.battery(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor)
             } else if (prefs.getInt("battery_image_mode", 0) == 1) {
-                WidgetArt.batteryFromMask(imported, percent.coerceAtLeast(0), customBatteryColor)
+                WidgetArt.batteryFromMask(imported, percent.coerceAtLeast(0), customBatteryColor, prefs.getInt("battery_fill_direction", 0))
             } else {
                 imported
             }
