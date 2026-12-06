@@ -10,6 +10,8 @@ import android.content.IntentFilter
 import android.graphics.Color
 import android.os.Build
 import android.view.Gravity
+import android.graphics.BitmapFactory
+import java.io.File
 import android.view.View
 import android.widget.RemoteViews
 
@@ -121,7 +123,13 @@ class NeonClockWidget : AppWidgetProvider() {
         views.setTextViewTextSize(R.id.battery_percent, 2, prefs.getInt("battery_percent_size", 22).coerceIn(12,30).toFloat())
         val batteryStyle = prefs.getInt("battery_style", 0).coerceIn(0,9)
         val customBatteryColor = prefs.getInt("battery_color", batteryColor(percent.coerceAtLeast(0)))
-        val batteryBitmap = WidgetArt.battery(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor)
+        val customBattery = File(context.filesDir, "battery_" + id + ".png")
+        val batteryBitmap = if (customBattery.exists()) {
+            BitmapFactory.decodeFile(customBattery.absolutePath)
+                ?: WidgetArt.battery(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor)
+        } else {
+            WidgetArt.battery(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor)
+        }
         views.setImageViewBitmap(R.id.battery_visual, batteryBitmap)
         val charging = status == 2 || status == 5
         views.setTextViewText(R.id.battery_icon, "⚡")
