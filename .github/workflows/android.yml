@@ -49,7 +49,7 @@ jobs:
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_emulator) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[emulator]')) }}
         run: mkdir -p emulator-results
       - name: Enable KVM or prepare TCG fallback
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_emulator }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_emulator) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[emulator]')) }}
         run: |
           set -euxo pipefail
           if [ -e /dev/kvm ]; then
@@ -65,7 +65,7 @@ jobs:
             echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
           fi
       - name: Smoke test on Android emulator
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_emulator }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_emulator) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[emulator]')) }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -104,3 +104,4 @@ jobs:
           name: NeonGlassClock-emulator-results
           path: emulator-results/
           if-no-files-found: ignore
+          retention-days: 14
