@@ -133,12 +133,15 @@ class EditorActivity : Activity() {
         addSlider("Смещение по Y",-20,20,offsetY,{offsetY=it},{ "$it dp" })
         addSpinner("Выравнивание",listOf("Слева","По центру","Справа"),alignment){alignment=it}
         addSpinner("Цвет часов",listOf("Фиолетовый / голубой","Розовый / синий","Белый"),colorMode){colorMode=it}
-        addSpinner("Цвет двоеточия",listOf("Лавандовый","Белый","Голубой","Розовый","Жёлтый"),0){ colonColor=when(it){1->Color.WHITE;2->Color.CYAN;3->Color.MAGENTA;4->Color.YELLOW;else->Color.rgb(183,124,255)} }
+        addSpinner("Цвет двоеточия",listOf("Лавандовый","Белый","Голубой","Розовый","Жёлтый"),
+            listOf(Color.rgb(183,124,255),Color.WHITE,Color.CYAN,Color.MAGENTA,Color.YELLOW).indexOf(colonColor).coerceAtLeast(0)) {
+            colonColor=when(it){1->Color.WHITE;2->Color.CYAN;3->Color.MAGENTA;4->Color.YELLOW;else->Color.rgb(183,124,255)}
+        }
 
         section("СТЕКЛО")
         glassLabel=label("");root.addView(glassLabel)
         addSlider("Прозрачность",0,100,glassOpacity,{glassOpacity=it},{ "$it%" })
-        addSpinner("Цвет стекла",listOf("Тёмно-фиолетовый","Чёрный","Синий","Изумрудный","Бордовый"),0){
+        addSpinner("Цвет стекла",listOf("Тёмно-фиолетовый","Чёрный","Синий","Изумрудный","Бордовый"),listOf(Color.rgb(13,8,29),Color.BLACK,Color.rgb(5,20,48),Color.rgb(5,35,30),Color.rgb(45,8,25)).indexOf(glassColor).coerceAtLeast(0)){
             glassColor=when(it){1->Color.BLACK;2->Color.rgb(5,20,48);3->Color.rgb(5,35,30);4->Color.rgb(45,8,25);else->Color.rgb(13,8,29)}
         }
         addSpinner("Обводка стекла",listOf("Включена","Выключена"),if(glassBorder)0 else 1){glassBorder=it==0}
