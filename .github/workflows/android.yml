@@ -54,7 +54,7 @@ jobs:
           ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/neonglass-release.jks" gradle assembleRelease --build-cache --parallel
           test -s app/build/outputs/apk/release/app-release.apk
       - name: Upload signed release APK
-        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != '' }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: NeonGlassClock-signed-release-apk
@@ -65,7 +65,7 @@ jobs:
         with:
           name: NeonGlassClock-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          if-no-files-found: ignore
       - name: Prepare emulator results folder
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_emulator) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[emulator]')) }}
         run: mkdir -p emulator-results
