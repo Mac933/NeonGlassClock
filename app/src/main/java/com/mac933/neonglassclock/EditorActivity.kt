@@ -178,13 +178,25 @@ class EditorActivity : Activity() {
         super.onActivityResult(requestCode,resultCode,data)
         if(requestCode!=77 || resultCode!=RESULT_OK || data?.data==null) return
         try {
-            contentResolver.openInputStream(data.data!!).use { input ->
-                val source=BitmapFactory.decodeStream(input) ?: throw IllegalArgumentException("Файл не является изображением")
-                val scaled=Bitmap.createScaledBitmap(source,256,128,true)
-                FileOutputStream(File(filesDir,"battery_$widgetId.png")).use { out -> scaled.compress(Bitmap.CompressFormat.PNG,100,out) }
-                if(scaled!==source) scaled.recycle()
-                source.recycle()
-            }
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            contentResolver.openInputStream(data.data!!).use { input -> BitmapFactory.decodeStream(input, null, bounds) }
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IllegalArgumentException("Не удалось прочитать размеры изображения")
+            val sample = maxOf(1, maxOf(bounds.outWidth / 1024, bounds.outHeight / 1024))
+            val options = BitmapFactory.Options().apply { inSampleSize = sample }
+            val source = contentResolver.openInputStream(data.data!!).use { input ->
+                BitmapFactory.decodeStream(input, null, options)
+            } ?: throw IllegalArgumentException("Не удалось открыть изображение")
+            val target = Bitmap.createBitmap(256, 128, Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(target)
+            val scale = minOf(256f / source.width, 128f / source.height)
+            val drawW = source.width * scale
+            val drawH = source.height * scale
+            val left = (256f - drawW) / 2f
+            val top = (128f - drawH) / 2f
+            canvas.drawBitmap(source, null, android.graphics.RectF(left, top, left + drawW, top + drawH), android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG))
+            FileOutputStream(File(filesDir,"battery_$widgetId.png")).use { out -> target.compress(Bitmap.CompressFormat.PNG,100,out) }
+            source.recycle()
+            target.recycle()
             applySettings()
             Toast.makeText(this,"Изображение батареи добавлено",Toast.LENGTH_SHORT).show()
         } catch(e:Exception) {
