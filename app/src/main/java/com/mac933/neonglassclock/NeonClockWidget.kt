@@ -132,8 +132,14 @@ class NeonClockWidget : AppWidgetProvider() {
         val customBatteryColor = prefs.getInt("battery_color", batteryColor(percent.coerceAtLeast(0)))
         val customBattery = File(context.filesDir, "battery_" + id + ".png")
         val batteryBitmap = if (customBattery.exists()) {
-            BitmapFactory.decodeFile(customBattery.absolutePath)
-                ?: WidgetArt.battery(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor)
+            val imported = BitmapFactory.decodeFile(customBattery.absolutePath)
+            if (imported == null) {
+                WidgetArt.battery(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor)
+            } else if (prefs.getInt("battery_image_mode", 0) == 1) {
+                WidgetArt.batteryFromMask(imported, percent.coerceAtLeast(0), customBatteryColor)
+            } else {
+                imported
+            }
         } else {
             WidgetArt.battery(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor)
         }
