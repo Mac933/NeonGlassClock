@@ -17,7 +17,14 @@ import java.io.FileOutputStream
 
 class EditorActivity : Activity() {
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
-    private val prefs by lazy { getSharedPreferences("widget_settings_$widgetId", MODE_PRIVATE) }
+    private var isStandalonePreview = false
+    private val prefs by lazy {
+        getSharedPreferences(
+            if (isStandalonePreview) "editor_preview_settings" else "widget_settings_$widgetId",
+            MODE_PRIVATE
+        )
+    }
+    private fun batteryImageFile() = File(filesDir, if (isStandalonePreview) "battery_preview.png" else "battery_$widgetId.png")
     private var size = 58
     private var colorMode = 0
     private var alignment = 1
@@ -101,7 +108,7 @@ class EditorActivity : Activity() {
         previewClock.setShadowLayer(10f,0f,0f,if(colorMode==2) Color.GRAY else Color.rgb(130,35,230))
         previewCaption.text=caption.text.toString().take(32)
         previewCaption.visibility=if(previewCaption.text.isBlank()) View.GONE else View.VISIBLE
-        val importedFile = File(filesDir, "battery_$widgetId.png")
+        val importedFile = batteryImageFile()
         if (::previewBatteryViews.isInitialized && importedFile.exists() && batteryImageMode == 1) {
             val source = BitmapFactory.decodeFile(importedFile.absolutePath)
             if (source != null) {
@@ -126,7 +133,8 @@ class EditorActivity : Activity() {
         )
         // Allow opening the editor from the app launcher for a standalone preview.
         // Real widget instances continue to use their own positive AppWidgetId.
-        widgetId = if (requestedWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) 0 else requestedWidgetId
+        isStandalonePreview = requestedWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID
+        widgetId = if (isStandalonePreview) 0 else requestedWidgetId
         window.statusBarColor=Color.rgb(13,10,28)
         window.navigationBarColor=Color.rgb(13,10,28)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
@@ -193,7 +201,7 @@ class EditorActivity : Activity() {
         }
         addSlider("Размер процентов",12,30,prefs.getInt("battery_percent_size",22),{prefs.edit().putInt("battery_percent_size",it).apply()},{ "$it sp" })
         addButton("Загрузить своё изображение батареи") { openImagePicker() }
-        addButton("Удалить своё изображение батареи") { File(filesDir,"battery_$widgetId.png").delete(); Toast.makeText(this,"Вернулся стандартный индикатор",Toast.LENGTH_SHORT).show(); applySettings() }
+        addButton("Удалить своё изображение батареи") { batteryImageFile().delete(); Toast.makeText(this,"Вернулся стандартный индикатор",Toast.LENGTH_SHORT).show(); applySettings() }
 
         section("НАДПИСЬ")
         caption=EditText(this).apply {
@@ -279,6 +287,10 @@ class EditorActivity : Activity() {
             .putInt("colon_color",colonColor).putInt("battery_style",batteryStyle).putInt("battery_image_mode",batteryImageMode).putInt("battery_fill_direction",batteryFillDirection).putBoolean("glass_border",glassBorder)
             .putString("date_format",dateFormat).putInt("date_size",dateSize).putInt("date_color",dateColor).putInt("battery_percent_color",batteryPercentColor).putString("caption",caption.text.toString().take(32))
             .apply()
+        if (isStandalonePreview) {
+            Toast.makeText(this, "Настройки предпросмотра сохранены", Toast.LENGTH_SHORT).show()
+            return
+        }
         val update=Intent(this,NeonClockWidget::class.java).apply {
             action=AppWidgetManager.ACTION_APPWIDGET_UPDATE
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS,intArrayOf(widgetId))
