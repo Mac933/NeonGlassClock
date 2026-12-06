@@ -91,6 +91,7 @@
                 android:background="#7749DFFF"
                 android:text="" />
             <LinearLayout
+                android:id="@+id/battery_group"
                 android:layout_width="68dp"
                 android:layout_height="match_parent"
                 android:gravity="center"
