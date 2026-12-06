@@ -132,12 +132,18 @@ class EditorActivity : Activity() {
             AppWidgetManager.EXTRA_APPWIDGET_ID,
             AppWidgetManager.INVALID_APPWIDGET_ID
         )
-        // Allow opening the editor from the app launcher for a standalone preview.
-        // Real widget instances continue to use their own positive AppWidgetId.
-        isStandalonePreview = requestedWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID
-        isWidgetConfiguration = intent.action == AppWidgetManager.ACTION_APPWIDGET_CONFIGURE && !isStandalonePreview
+        // Configuration mode is identified by the action, not by whether the ID is valid.
+        // Some launchers are strict: always return the original widget ID, including on cancel.
+        isWidgetConfiguration = intent.action == AppWidgetManager.ACTION_APPWIDGET_CONFIGURE
+        isStandalonePreview = requestedWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID && !isWidgetConfiguration
         widgetId = if (isStandalonePreview) 0 else requestedWidgetId
-        if (isWidgetConfiguration) setResult(RESULT_CANCELED)
+        if (isWidgetConfiguration) {
+            setResult(RESULT_CANCELED, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, requestedWidgetId))
+            if (requestedWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+                finish()
+                return
+            }
+        }
         window.statusBarColor=Color.rgb(13,10,28)
         window.navigationBarColor=Color.rgb(13,10,28)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
