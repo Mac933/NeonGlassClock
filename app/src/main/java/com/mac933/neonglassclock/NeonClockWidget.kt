@@ -127,6 +127,7 @@ class NeonClockWidget : AppWidgetProvider() {
         views.setImageViewBitmap(R.id.glass_background, glass)
 
         views.setTextViewText(R.id.battery_percent, if (percent >= 0) "$percent%" else "--%")
+        views.setTextColor(R.id.battery_percent, prefs.getInt("battery_percent_color", Color.WHITE))
         views.setTextViewTextSize(R.id.battery_percent, 2, prefs.getInt("battery_percent_size", 22).coerceIn(12,30).toFloat())
         val batteryStyle = prefs.getInt("battery_style", 0).coerceIn(0,9)
         val customBatteryColor = prefs.getInt("battery_color", batteryColor(percent.coerceAtLeast(0)))
