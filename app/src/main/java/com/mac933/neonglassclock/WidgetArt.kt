@@ -42,7 +42,7 @@ object WidgetArt {
         val green = color
         fun fillRect(r: RectF, radius: Float = 3f) {
             c.save()
-            c.clipRoundRect(r, radius, radius)
+            c.clipPath(Path().apply { addRoundRect(r, radius, radius, Path.Direction.CW) })
             val fill = RectF(r.left, r.top, r.left + r.width() * p / 100f, r.bottom)
             paint.style = Paint.Style.FILL
             paint.color = green
@@ -58,7 +58,7 @@ object WidgetArt {
                 c.drawRoundRect(r, 5f,5f,paint)
                 paint.style = Paint.Style.FILL
                 c.drawRoundRect(RectF(w-9f,h*.36f,w-5f,h*.64f),2f,2f,paint)
-                c.save(); c.clipRoundRect(RectF(pad+3,h*.25f,w-13,h*.75f),2f,2f)
+                c.save(); c.clipPath(Path().apply { addRoundRect(RectF(pad+3,h*.25f,w-13,h*.75f),2f,2f,Path.Direction.CW) })
                 c.drawRect(pad+3,h*.25f,pad+3+(w-16)*p/100f,h*.75f,paint.apply { color=green })
                 c.restore()
                 if(style==8){paint.style=Paint.Style.STROKE;paint.strokeWidth=1f;paint.color=Color.argb(90,255,255,255);c.drawRoundRect(r,5f,5f,paint)}
@@ -68,7 +68,7 @@ object WidgetArt {
                 paint.color=Color.argb(45,255,255,255);c.drawRoundRect(r,18f,18f,paint)
                 paint.style=Paint.Style.STROKE;paint.strokeWidth=if(style==3)4f else 2f;paint.color=Color.WHITE;c.drawRoundRect(r,18f,18f,paint)
                 paint.style=Paint.Style.FILL
-                c.save();c.clipRoundRect(RectF(r.left+2,r.top+2,r.right-2,r.bottom-2),14f,14f)
+                c.save();c.clipPath(Path().apply { addRoundRect(RectF(r.left+2,r.top+2,r.right-2,r.bottom-2),14f,14f,Path.Direction.CW) })
                 c.drawRect(r.left+2,r.top+2,r.left+2+(r.width()-4)*p/100f,r.bottom-2,paint.apply{color=green});c.restore()
                 if(style==3){for(i in 1..4){paint.color=Color.argb(130,20,20,30);c.drawRect(r.left+r.width()*i/5f-1,r.top,r.left+r.width()*i/5f+1,r.bottom,paint)}}
             }
@@ -94,7 +94,7 @@ object WidgetArt {
             9 -> {
                 val r=RectF(pad,h*.22f,w-7f,h*.78f)
                 paint.color=Color.argb(45,255,255,255);c.drawRoundRect(r,4f,4f,paint)
-                c.save();c.clipRoundRect(r,4f,4f);c.drawRect(r.left,r.top,r.left+r.width()*p/100f,r.bottom,paint.apply{color=green});c.restore()
+                c.save();c.clipPath(Path().apply { addRoundRect(r,4f,4f,Path.Direction.CW) });c.drawRect(r.left,r.top,r.left+r.width()*p/100f,r.bottom,paint.apply{color=green});c.restore()
                 paint.style=Paint.Style.FILL;paint.color=Color.WHITE;c.drawRect(w-6f,h*.38f,w-2f,h*.62f,paint)
             }
         }
