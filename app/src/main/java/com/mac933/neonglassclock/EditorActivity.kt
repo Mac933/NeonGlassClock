@@ -36,6 +36,7 @@ class EditorActivity : Activity() {
     private lateinit var root: LinearLayout
     private lateinit var previewClock: TextView
     private lateinit var previewCaption: TextView
+    private lateinit var previewBatteryViews: List<ImageView>
     private lateinit var caption: EditText
     private lateinit var sizeLabel: TextView
     private lateinit var glassLabel: TextView
@@ -99,6 +100,19 @@ class EditorActivity : Activity() {
         previewClock.setShadowLayer(10f,0f,0f,if(colorMode==2) Color.GRAY else Color.rgb(130,35,230))
         previewCaption.text=caption.text.toString().take(32)
         previewCaption.visibility=if(previewCaption.text.isBlank()) View.GONE else View.VISIBLE
+        val importedFile = File(filesDir, "battery_$widgetId.png")
+        if (::previewBatteryViews.isInitialized && importedFile.exists() && batteryImageMode == 1) {
+            val source = BitmapFactory.decodeFile(importedFile.absolutePath)
+            if (source != null) {
+                val levels = intArrayOf(20, 50, 100)
+                previewBatteryViews.forEachIndexed { index, image ->
+                    image.setImageBitmap(WidgetArt.batteryFromMask(source, levels[index], Color.rgb(32, 217, 255)))
+                }
+                source.recycle()
+            }
+        } else if (::previewBatteryViews.isInitialized) {
+            previewBatteryViews.forEach { it.setImageDrawable(null) }
+        }
         sizeLabel.text="Размер часов: $size sp"
         glassLabel.text="Прозрачность стекла: $glassOpacity%"
     }
@@ -130,6 +144,13 @@ class EditorActivity : Activity() {
         root.addView(previewClock,LinearLayout.LayoutParams(-1,dp(100)))
         previewCaption=TextView(this).apply { textSize=12f;gravity=Gravity.CENTER;setTextColor(Color.CYAN) }
         root.addView(previewCaption)
+        val batteryPreviewRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        previewBatteryViews = (0..2).map { index ->
+            val image = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+            batteryPreviewRow.addView(image, LinearLayout.LayoutParams(0, dp(54), 1f))
+            image
+        }
+        root.addView(batteryPreviewRow, LinearLayout.LayoutParams(-1, dp(60)))
 
         section("ЧАСЫ")
         sizeLabel=label("");root.addView(sizeLabel)
@@ -183,6 +204,39 @@ class EditorActivity : Activity() {
         setContentView(ScrollView(this).apply { isFillViewport=true;addView(root) })
     }
 
+    private fun normalizeBatteryImage(source: Bitmap): Bitmap {
+        var minX = source.width
+        var minY = source.height
+        var maxX = -1
+        var maxY = -1
+        var hasTransparentPixels = false
+        val row = IntArray(source.width)
+        for (y in 0 until source.height) {
+            source.getPixels(row, 0, source.width, 0, y, source.width, 1)
+            for (x in row.indices) {
+                val alpha = Color.alpha(row[x])
+                if (alpha < 250) hasTransparentPixels = true
+                if (alpha > 8) {
+                    minX = minOf(minX, x); minY = minOf(minY, y)
+                    maxX = maxOf(maxX, x); maxY = maxOf(maxY, y)
+                }
+            }
+        }
+        val cropped = if (hasTransparentPixels && maxX >= minX && maxY >= minY)
+            Bitmap.createBitmap(source, minX, minY, maxX - minX + 1, maxY - minY + 1) else source
+        val target = Bitmap.createBitmap(256, 128, Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(target)
+        val scale = minOf(244f / cropped.width, 116f / cropped.height)
+        val drawW = cropped.width * scale
+        val drawH = cropped.height * scale
+        val x = (256f - drawW) / 2f
+        val y = (128f - drawH) / 2f
+        canvas.drawBitmap(cropped, null, android.graphics.RectF(x, y, x + drawW, y + drawH),
+            android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG))
+        if (cropped !== source) cropped.recycle()
+        return target
+    }
+
     private fun openImagePicker() {
         val intent=Intent(Intent.ACTION_OPEN_DOCUMENT).apply { type="image/*";addCategory(Intent.CATEGORY_OPENABLE) }
         startActivityForResult(intent,77)
@@ -200,17 +254,12 @@ class EditorActivity : Activity() {
             val source = contentResolver.openInputStream(data.data!!).use { input ->
                 BitmapFactory.decodeStream(input, null, options)
             } ?: throw IllegalArgumentException("Не удалось открыть изображение")
-            val target = Bitmap.createBitmap(256, 128, Bitmap.Config.ARGB_8888)
-            val canvas = android.graphics.Canvas(target)
-            val scale = minOf(256f / source.width, 128f / source.height)
-            val drawW = source.width * scale
-            val drawH = source.height * scale
-            val left = (256f - drawW) / 2f
-            val top = (128f - drawH) / 2f
-            canvas.drawBitmap(source, null, android.graphics.RectF(left, top, left + drawW, top + drawH), android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG))
-            FileOutputStream(File(filesDir,"battery_$widgetId.png")).use { out -> target.compress(Bitmap.CompressFormat.PNG,100,out) }
+            val normalized = normalizeBatteryImage(source)
+            FileOutputStream(File(filesDir,"battery_$widgetId.png")).use { out -> normalized.compress(Bitmap.CompressFormat.PNG,100,out) }
             source.recycle()
-            target.recycle()
+            normalized.recycle()
+            batteryImageMode = 1
+            refreshPreview()
             applySettings()
             Toast.makeText(this,"Изображение батареи добавлено",Toast.LENGTH_SHORT).show()
         } catch(e:Exception) {
