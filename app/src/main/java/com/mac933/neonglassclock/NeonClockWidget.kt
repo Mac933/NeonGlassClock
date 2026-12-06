@@ -20,6 +20,14 @@ class NeonClockWidget : AppWidgetProvider() {
         refreshWidgets(context, manager, ids)
     }
 
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        appWidgetIds.forEach { id ->
+            context.getSharedPreferences("widget_settings_" + id, Context.MODE_PRIVATE).edit().clear().apply()
+            File(context.filesDir, "battery_" + id + ".png").delete()
+        }
+        super.onDeleted(context, appWidgetIds)
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == Intent.ACTION_POWER_CONNECTED || intent.action == Intent.ACTION_POWER_DISCONNECTED) {
