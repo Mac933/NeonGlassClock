@@ -94,9 +94,9 @@ class NeonClockWidget : AppWidgetProvider() {
 
         views.setTextViewText(R.id.battery_percent, if (percent >= 0) "$percent%" else "--%")
         val charging = status == 2 || status == 5
-        views.setTextViewText(R.id.battery_icon, if (charging) "⚡" else "▰")
-        views.setTextColor(R.id.battery_icon, if (charging) Color.rgb(255, 205, 45) else batteryColor(percent.coerceAtLeast(0)))
         views.setProgressBar(R.id.battery_progress, 100, percent.coerceAtLeast(0), false)
+        views.setTextViewText(R.id.battery_icon, "⚡")
+        views.setViewVisibility(R.id.battery_icon, if (charging) View.VISIBLE else View.GONE)
         if (Build.VERSION.SDK_INT >= 31) {
             views.setColorStateList(
                 R.id.battery_progress,
