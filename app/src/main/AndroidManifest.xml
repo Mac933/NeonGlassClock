@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application android:label="NeonGlassClock" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".EditorActivity" android:exported="true" android:label="NeonGlassClock Editor" />
         <receiver android:name=".NeonClockWidget" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
