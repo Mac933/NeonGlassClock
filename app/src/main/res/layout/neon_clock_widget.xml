@@ -1,164 +1,142 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:padding="10dp"
-    android:background="@drawable/glass_panel">
-
-    <TextClock
-        android:id="@+id/date_text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:format12Hour="EEE d"
-        android:format24Hour="EEE d"
-        android:textColor="#D38BFF"
-        android:textSize="16sp"
-        android:textStyle="bold|italic"
-        android:fontFamily="sans-serif-condensed" />
-
-    <LinearLayout
-        android:id="@+id/time_row"
+    android:layout_height="match_parent">
+    <ImageView
+        android:id="@+id/glass_background"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
-
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:contentDescription="@null" />
+    <LinearLayout
+        android:id="@+id/widget_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="10dp">
+        <TextClock
+            android:id="@+id/date_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="EEE, d MMM"
+            android:format24Hour="EEE, d MMM"
+            android:textColor="#D38BFF"
+            android:textSize="16sp"
+            android:textStyle="bold|italic"
+            android:fontFamily="sans-serif-condensed" />
         <LinearLayout
-            android:id="@+id/clock_group"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:id="@+id/time_row"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
             android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="horizontal">
-
-            <TextClock
-                android:id="@+id/time_hours"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:format12Hour="hh"
-                android:format24Hour="HH"
-                android:textColor="#D22BFF"
-                android:textSize="58sp"
-                android:textStyle="bold|italic"
-                android:fontFamily="sans-serif-black"
-                android:textScaleX="0.92"
-                android:shadowColor="#C000FF"
-                android:shadowDx="0"
-                android:shadowDy="0"
-                android:shadowRadius="16" />
-
-            <TextClock
-                android:id="@+id/time_colon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:format12Hour=":"
-                android:format24Hour=":"
-                android:textColor="#B77CFF"
-                android:textSize="58sp"
-                android:textStyle="bold|italic"
-                android:fontFamily="sans-serif-black"
-                android:textScaleX="0.88"
-                android:shadowColor="#B77CFF"
-                android:shadowDx="0"
-                android:shadowDy="0"
-                android:shadowRadius="14" />
-
-            <TextClock
-                android:id="@+id/time_minutes"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:format12Hour="mm"
-                android:format24Hour="mm"
-                android:textColor="#20D9FF"
-                android:textSize="58sp"
-                android:textStyle="bold|italic"
-                android:fontFamily="sans-serif-black"
-                android:textScaleX="0.92"
-                android:shadowColor="#00CFFF"
-                android:shadowDx="0"
-                android:shadowDy="0"
-                android:shadowRadius="16" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="1dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="6dp"
-            android:layout_marginEnd="8dp"
-            android:background="#7749DFFF"
-            android:text="" />
-
-        <LinearLayout
-            android:layout_width="64dp"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:orientation="vertical">
-
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
             <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:id="@+id/clock_group"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
                 android:gravity="center"
                 android:orientation="horizontal">
-
-                <ProgressBar
-                    android:id="@+id/battery_progress"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="34dp"
-                    android:layout_height="16dp"
-                    android:max="100"
-                    android:progress="50"
-                    android:progressDrawable="@drawable/battery_progress" />
-
-                <TextView
-                    android:layout_width="3dp"
-                    android:layout_height="7dp"
-                    android:layout_marginStart="1dp"
-                    android:background="@drawable/battery_terminal"
-                    android:text="" />
+                <TextClock
+                    android:id="@+id/time_hours"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:format12Hour="hh"
+                    android:format24Hour="HH"
+                    android:textColor="#D22BFF"
+                    android:textSize="58sp"
+                    android:textStyle="bold|italic"
+                    android:fontFamily="sans-serif-black"
+                    android:shadowColor="#C000FF"
+                    android:shadowDx="0"
+                    android:shadowDy="0"
+                    android:shadowRadius="16" />
+                <TextClock
+                    android:id="@+id/time_colon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:format12Hour=":"
+                    android:format24Hour=":"
+                    android:textColor="#B77CFF"
+                    android:textSize="58sp"
+                    android:textStyle="bold|italic"
+                    android:fontFamily="sans-serif-black"
+                    android:shadowColor="#B77CFF"
+                    android:shadowDx="0"
+                    android:shadowDy="0"
+                    android:shadowRadius="14" />
+                <TextClock
+                    android:id="@+id/time_minutes"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:format12Hour="mm"
+                    android:format24Hour="mm"
+                    android:textColor="#20D9FF"
+                    android:textSize="58sp"
+                    android:textStyle="bold|italic"
+                    android:fontFamily="sans-serif-black"
+                    android:shadowColor="#00CFFF"
+                    android:shadowDx="0"
+                    android:shadowDy="0"
+                    android:shadowRadius="16" />
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/battery_percent"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="--%"
-                android:textColor="#FFFFFF"
-                android:textSize="22sp"
-                android:textStyle="bold"
-                android:gravity="center" />
-
-            <TextView
-                android:id="@+id/battery_icon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="⚡"
-                android:textColor="#FFCF45"
-                android:textSize="13sp"
+            <View
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="8dp"
+                android:background="#7749DFFF" />
+            <LinearLayout
+                android:layout_width="68dp"
+                android:layout_height="match_parent"
                 android:gravity="center"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/charging_status"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text=""
-                android:textColor="#FFCF45"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:gravity="center"
-                android:visibility="gone" />
+                android:orientation="vertical">
+                <ImageView
+                    android:id="@+id/battery_visual"
+                    android:layout_width="48dp"
+                    android:layout_height="32dp"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="Battery level" />
+                <TextView
+                    android:id="@+id/battery_percent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:text="--%"
+                    android:textColor="#FFFFFF"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    android:gravity="center" />
+                <TextView
+                    android:id="@+id/battery_icon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="⚡"
+                    android:textColor="#FFCF45"
+                    android:textSize="13sp"
+                    android:gravity="center"
+                    android:visibility="gone" />
+                <TextView
+                    android:id="@+id/charging_status"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=""
+                    android:textColor="#FFCF45"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:gravity="center"
+                    android:visibility="gone" />
+            </LinearLayout>
         </LinearLayout>
+        <TextView
+            android:id="@+id/custom_caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#48DFFF"
+            android:textSize="12sp"
+            android:gravity="center" />
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/custom_caption"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textColor="#48DFFF"
-        android:textSize="12sp"
-        android:gravity="center" />
-</LinearLayout>
+</FrameLayout>
