@@ -23,6 +23,7 @@ class NeonClockWidget : AppWidgetProvider() {
         appWidgetIds.forEach { id ->
             context.getSharedPreferences("widget_settings_" + id, Context.MODE_PRIVATE).edit().clear().apply()
             File(context.filesDir, "battery_" + id + ".png").delete()
+            File(context.filesDir, "design_reference_" + id + ".png").delete()
         }
         super.onDeleted(context, appWidgetIds)
     }

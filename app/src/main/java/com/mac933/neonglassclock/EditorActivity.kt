@@ -26,6 +26,7 @@ class EditorActivity : Activity() {
         )
     }
     private fun batteryImageFile() = File(filesDir, if (isStandalonePreview) "battery_preview.png" else "battery_$widgetId.png")
+    private fun designReferenceFile() = File(filesDir, if (isStandalonePreview) "design_reference_preview.png" else "design_reference_$widgetId.png")
     private var size = 58
     private var colorMode = 0
     private var alignment = 1
@@ -46,6 +47,7 @@ class EditorActivity : Activity() {
     private lateinit var previewClock: TextView
     private lateinit var previewCaption: TextView
     private lateinit var previewBatteryViews: List<ImageView>
+    private lateinit var designReferencePreview: ImageView
     private lateinit var caption: EditText
     private lateinit var sizeLabel: TextView
     private lateinit var glassLabel: TextView
@@ -171,6 +173,13 @@ class EditorActivity : Activity() {
             image
         }
         root.addView(batteryPreviewRow, LinearLayout.LayoutParams(-1, dp(60)))
+        designReferencePreview = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
+            setBackgroundColor(Color.rgb(25, 20, 42))
+            visibility = View.GONE
+            contentDescription = "Загруженный образец дизайна"
+        }
 
         section("ЧАСЫ")
         sizeLabel=label("");root.addView(sizeLabel)
@@ -212,6 +221,17 @@ class EditorActivity : Activity() {
         addButton("Загрузить своё изображение батареи") { openImagePicker() }
         addButton("Удалить своё изображение батареи") { batteryImageFile().delete(); Toast.makeText(this,"Вернулся стандартный индикатор",Toast.LENGTH_SHORT).show(); applySettings() }
 
+        section("ДИЗАЙН ПО КАРТИНКЕ")
+        root.addView(label("Загрузи изображение часов, которые хочешь получить. Пока оно хранится как образец для следующего этапа автоматического восстановления дизайна."))
+        root.addView(designReferencePreview, LinearLayout.LayoutParams(-1, dp(170)))
+        addButton("ЗАГРУЗИТЬ ОБРАЗЕЦ ДИЗАЙНА") { openDesignImagePicker() }
+        addButton("УДАЛИТЬ ОБРАЗЕЦ ДИЗАЙНА") {
+            designReferenceFile().delete()
+            designReferencePreview.setImageDrawable(null)
+            designReferencePreview.visibility = View.GONE
+            Toast.makeText(this, "Образец дизайна удалён", Toast.LENGTH_SHORT).show()
+        }
+
         section("НАДПИСЬ")
         caption=EditText(this).apply {
             setTextColor(Color.WHITE);setHintTextColor(Color.GRAY);hint="Например, SYSTEM ONLINE";setSingleLine(true)
@@ -222,6 +242,7 @@ class EditorActivity : Activity() {
         addButton("СБРОСИТЬ ОФОРМЛЕНИЕ"){resetSettings()}
         root.addView(label("Настройки сохраняются отдельно для этого экземпляра виджета."))
         refreshPreview()
+        refreshDesignReferencePreview()
         setContentView(ScrollView(this).apply { isFillViewport=true;addView(root) })
     }
 
@@ -263,9 +284,74 @@ class EditorActivity : Activity() {
         startActivityForResult(intent,77)
     }
 
+    private fun openDesignImagePicker() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            type = "image/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+        }
+        startActivityForResult(intent, 78)
+    }
+
+    private fun refreshDesignReferencePreview() {
+        val file = designReferenceFile()
+        if (!file.exists()) {
+            designReferencePreview.setImageDrawable(null)
+            designReferencePreview.visibility = View.GONE
+            return
+        }
+        val bitmap = BitmapFactory.decodeFile(file.absolutePath)
+        if (bitmap == null) {
+            file.delete()
+            designReferencePreview.setImageDrawable(null)
+            designReferencePreview.visibility = View.GONE
+            Toast.makeText(this, "Файл образца не удалось прочитать", Toast.LENGTH_SHORT).show()
+            return
+        }
+        designReferencePreview.setImageBitmap(bitmap)
+        designReferencePreview.visibility = View.VISIBLE
+    }
+
+    private fun saveDesignReference(uri: android.net.Uri) {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        contentResolver.openInputStream(uri).use { input ->
+            BitmapFactory.decodeStream(input, null, bounds)
+        }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            throw IllegalArgumentException("Не удалось определить размер изображения")
+        }
+        var sample = 1
+        while (bounds.outWidth / sample > 2048 || bounds.outHeight / sample > 2048) {
+            sample *= 2
+        }
+        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+        val bitmap = contentResolver.openInputStream(uri).use { input ->
+            BitmapFactory.decodeStream(input, null, options)
+        } ?: throw IllegalArgumentException("Не удалось открыть изображение")
+        try {
+            FileOutputStream(designReferenceFile()).use { output ->
+                if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) {
+                    throw IllegalStateException("Не удалось сохранить изображение")
+                }
+            }
+        } finally {
+            bitmap.recycle()
+        }
+        refreshDesignReferencePreview()
+        Toast.makeText(this, "Образец дизайна сохранён", Toast.LENGTH_SHORT).show()
+    }
+
     override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
         super.onActivityResult(requestCode,resultCode,data)
-        if(requestCode!=77 || resultCode!=RESULT_OK || data?.data==null) return
+        if (resultCode != RESULT_OK || data?.data == null) return
+        if (requestCode == 78) {
+            try {
+                saveDesignReference(data.data!!)
+            } catch (e: Exception) {
+                Toast.makeText(this, "Не удалось загрузить образец: undefined", Toast.LENGTH_LONG).show()
+            }
+            return
+        }
+        if (requestCode != 77) return
         try {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             contentResolver.openInputStream(data.data!!).use { input -> BitmapFactory.decodeStream(input, null, bounds) }
