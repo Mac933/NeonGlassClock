@@ -2,7 +2,6 @@ package com.mac933.neonglassclock
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -17,15 +16,6 @@ class NeonClockWidget : AppWidgetProvider() {
         val status = batteryIntent?.getIntExtra("status", 0) ?: 0
         val pct = if (level >= 0) (level * 100 / scale).coerceIn(0, 100) else -1
         ids.forEach { update(context, manager, it, Pair(pct, status)) }
-    }
-
-    override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-        if (intent.action == AppWidgetManager.ACTION_APPWIDGET_UPDATE) {
-            val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(ComponentName(context, NeonClockWidget::class.java))
-            onUpdate(context, manager, ids)
-        }
     }
 
     private fun update(context: Context, manager: AppWidgetManager, id: Int, battery: Pair<Int, Int>) {
