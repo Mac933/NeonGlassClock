@@ -81,11 +81,7 @@ jobs:
             mkdir -p emulator-results
             adb devices -l
             adb wait-for-device
-            for attempt in $(seq 1 60); do
-              booted=$(adb shell getprop sys.boot_completed | tr -d '\r')
-              [ "$booted" = "1" ] && break
-              sleep 2
-            done
+            timeout 180 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
             [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]
             adb shell input keyevent 82 || true
             adb shell settings put global window_animation_scale 0
