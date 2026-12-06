@@ -48,6 +48,28 @@ object WidgetArt {
         return bitmap
     }
 
+    fun batteryFromMask(source: Bitmap, percent: Int, fillColor: Int): Bitmap {
+        val width = 144
+        val height = 96
+        val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(output)
+        val scale = minOf(width.toFloat() / source.width, height.toFloat() / source.height)
+        val drawWidth = source.width * scale
+        val drawHeight = source.height * scale
+        val left = (width - drawWidth) / 2f
+        val top = (height - drawHeight) / 2f
+        val destination = RectF(left, top, left + drawWidth, top + drawHeight)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        paint.colorFilter = android.graphics.PorterDuffColorFilter(Color.rgb(45, 50, 68), android.graphics.PorterDuff.Mode.SRC_IN)
+        canvas.drawBitmap(source, null, destination, paint)
+        canvas.save()
+        canvas.clipRect(0f, 0f, width * percent.coerceIn(0, 100) / 100f, height.toFloat())
+        paint.colorFilter = android.graphics.PorterDuffColorFilter(fillColor, android.graphics.PorterDuff.Mode.SRC_IN)
+        canvas.drawBitmap(source, null, destination, paint)
+        canvas.restore()
+        return output
+    }
+
     fun battery(width: Int, height: Int, percent: Int, style: Int, color: Int): Bitmap {
         val w = width.coerceAtLeast(1)
         val h = height.coerceAtLeast(1)
