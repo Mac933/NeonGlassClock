@@ -76,6 +76,39 @@ object WidgetArt {
         return output
     }
 
+
+    private fun batteryVariant(width:Int,height:Int,percent:Int,style:Int,color:Int):Bitmap {
+        val w=width.coerceAtLeast(1);val h=height.coerceAtLeast(1);val bmp=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
+        val c=Canvas(bmp);val p=percent.coerceIn(0,100);val paint=Paint(Paint.ANTI_ALIAS_FLAG);val v=style-10;val group=v/8;val n=v%8
+        val cx=w/2f;val cy=h/2f
+        when(group){
+            0->{val r=minOf(w,h)*(.28f+(n%3)*.035f);paint.style=Paint.Style.STROKE;paint.strokeWidth=2f+n%3;paint.color=Color.argb(95,220,235,255);c.drawArc(cx-r,cy-r,cx+r,cy+r,-90f,360f,false,paint);paint.color=color;paint.strokeCap=if(n%2==0)Paint.Cap.ROUND else Paint.Cap.SQUARE
+                if(n%2==0)c.drawArc(cx-r,cy-r,cx+r,cy+r,-90f,3.6f*p,false,paint) else for(i in 0 until 24)if(i*15f<3.6f*p)c.drawArc(cx-r,cy-r,cx+r,cy+r,-90f+i*15f,10f,false,paint)
+                if(n>=4){paint.style=Paint.Style.FILL;paint.color=color;c.drawCircle(cx,cy,3f+n,paint)}}
+            1->{val count=5+n;val gap=w*.035f;val bw=(w*.72f-gap*(count-1))/count;val base=h*.84f;val maxH=h*.64f
+                for(i in 0 until count){val x=w*.14f+i*(bw+gap);val top=base-maxH*(p/100f)*(.58f+.42f*((i+n)%count+1)/count);paint.style=Paint.Style.FILL;paint.color=Color.argb(45,255,255,255);c.drawRoundRect(RectF(x,h*.18f,x+bw,base),bw/2,bw/2,paint);paint.color=color;c.drawRoundRect(RectF(x,top,x+bw,base),bw/2,bw/2,paint)}}
+            2->{val cols=8;val rows=3+n%3;val gx=w*.075f;val gy=h*.16f;val r=minOf(gx,gy)*.27f
+                for(y in 0 until rows)for(x in 0 until cols){paint.style=Paint.Style.FILL;paint.color=if(x<kotlin.math.ceil(cols*p/100f).toInt())color else Color.argb(55,220,235,255);val xx=w*.18f+x*gx;val yy=cy-(rows-1)*gy/2f+y*gy
+                    when(n%3){0->c.drawCircle(xx,yy,r,paint);1->c.drawRoundRect(RectF(xx-r,yy-r,xx+r,yy+r),2f,2f,paint);else->{val path=Path().apply{moveTo(xx,yy-r);lineTo(xx+r,yy);lineTo(xx,yy+r);lineTo(xx-r,yy);close()};c.drawPath(path,paint)}}}}
+            3->{val r=minOf(w,h)*.34f;val path=Path();for(i in 0..5){val a=Math.toRadians((i*60-30).toDouble());val x=cx+kotlin.math.cos(a).toFloat()*r;val y=cy+kotlin.math.sin(a).toFloat()*r;if(i==0)path.moveTo(x,y)else path.lineTo(x,y)};path.close();paint.style=Paint.Style.STROKE;paint.strokeWidth=2f;paint.color=Color.argb(150,230,240,255);c.drawPath(path,paint);paint.strokeWidth=3f+n%3;paint.color=color;c.drawArc(cx-r*.72f,cy-r*.72f,cx+r*.72f,cy+r*.72f,-90f,3.6f*p,false,paint);if(n%2==0){paint.style=Paint.Style.FILL;c.drawCircle(cx,cy,3f,color.let{paint.color=it;3f})}}
+            else->{val r=RectF(w*.12f,h*.28f,w*.88f,h*.72f);paint.style=Paint.Style.STROKE;paint.strokeWidth=2f;paint.color=Color.argb(150,230,240,255);val radius=if(n%2==0)r.height()/2 else 4f;c.drawRoundRect(r,radius,radius,paint);val inner=RectF(r.left+3,r.top+3,r.right-3,r.bottom-3);c.save();clipRound(c,inner,if(n%2==0)inner.height()/2 else 3f);paint.style=Paint.Style.FILL;paint.color=color;val fill=inner.width()*p/100f
+                when(n%4){0->c.drawRect(inner.left,inner.top,inner.left+fill,inner.bottom,paint);1->{val path=Path().apply{moveTo(inner.left,inner.bottom);lineTo(inner.left+fill,inner.bottom);lineTo(inner.left+fill,inner.top+inner.height()*.25f);lineTo(inner.left+fill*.7f,inner.top+inner.height()*.45f);lineTo(inner.left+fill*.4f,inner.top+inner.height()*.2f);lineTo(inner.left,inner.top+inner.height()*.35f);close()};c.drawPath(path,paint)};2->{for(i in 0 until 7){val x=inner.left+i*inner.width()/7;if(x<inner.left+fill)c.drawRoundRect(RectF(x+1,inner.top+2,x+inner.width()/7-1,inner.bottom-2),3f,3f,paint)}};else->{val wave=Path().apply{moveTo(inner.left,inner.bottom);for(i in 0..20){val x=inner.left+fill*i/20f;val y=inner.top+inner.height()*(.5f+.18f*kotlin.math.sin(i*.65+n));lineTo(x,y)};lineTo(inner.left+fill,inner.bottom);close()};c.drawPath(wave,paint)}};c.restore()}
+        };return bmp
+    }
+    private fun recolorGradient(source:Bitmap,base:Int,c1:Int,c2:Int,c3:Int,mode:Int):Bitmap {
+        if(mode==0)return source
+        val out=source.copy(Bitmap.Config.ARGB_8888,true);val w=out.width;val h=out.height;val px=IntArray(w*h);out.getPixels(px,0,w,0,0,w,h)
+        fun mix(a:Int,b:Int,t:Float)=Color.rgb((Color.red(a)+(Color.red(b)-Color.red(a))*t).toInt().coerceIn(0,255),(Color.green(a)+(Color.green(b)-Color.green(a))*t).toInt().coerceIn(0,255),(Color.blue(a)+(Color.blue(b)-Color.blue(a))*t).toInt().coerceIn(0,255))
+        for(i in px.indices){val q=px[i];if(Color.alpha(q)==0)continue;if(maxOf(kotlin.math.abs(Color.red(q)-Color.red(base)),kotlin.math.abs(Color.green(q)-Color.green(base)),kotlin.math.abs(Color.blue(q)-Color.blue(base)))>8)continue
+            val t=(i%w).toFloat()/maxOf(1,w-1);val col=when(mode){1->mix(c1,c2,t);2->if(t<.5f)mix(c1,c2,t*2)else mix(c2,c3,(t-.5f)*2);3->Color.HSVToColor(floatArrayOf(t*360f,1f,1f));else->mix(c1,c2,((i%w)+(i/w)).toFloat()/(w+h))}
+            px[i]=Color.argb(Color.alpha(q),Color.red(col),Color.green(col),Color.blue(col))}
+        out.setPixels(px,0,w,0,0,w,h);source.recycle();return out
+    }
+    fun batteryColored(width:Int,height:Int,percent:Int,style:Int,c1:Int,c2:Int,c3:Int,mode:Int):Bitmap {
+        val base=if(style<10)battery(width,height,percent,style,c1)else batteryVariant(width,height,percent,style.coerceIn(10,49),c1)
+        return recolorGradient(base,c1,c1,c2,c3,mode)
+    }
+
     fun battery(width: Int, height: Int, percent: Int, style: Int, color: Int): Bitmap {
         val w = width.coerceAtLeast(1)
         val h = height.coerceAtLeast(1)

@@ -170,13 +170,13 @@ class NeonClockWidget : AppWidgetProvider() {
         views.setTextViewText(R.id.battery_percent, if (percent >= 0) "$percent%" else "--%")
         views.setTextColor(R.id.battery_percent, prefs.getInt("battery_percent_color", Color.WHITE))
         views.setTextViewTextSize(R.id.battery_percent, 2, prefs.getInt("battery_percent_size", 22).coerceIn(12,30).toFloat())
-        val batteryStyle = prefs.getInt("battery_style", 0).coerceIn(0,9)
-        val customBatteryColor = prefs.getInt("battery_color", batteryColor(percent.coerceAtLeast(0)))
+        val batteryStyle = prefs.getInt("battery_style", 0).coerceIn(0,49)
+        val customBatteryColor = prefs.getInt("battery_color_1", prefs.getInt("battery_color", batteryColor(percent.coerceAtLeast(0))))\n        val batteryColor2=prefs.getInt("battery_color_2",Color.rgb(183,124,255))\n        val batteryColor3=prefs.getInt("battery_color_3",Color.rgb(255,70,190))\n        val batteryColorMode=prefs.getInt("battery_color_mode",0).coerceIn(0,4)\n        val batterySize=prefs.getInt("battery_size",48).coerceIn(20,76)\n        val batteryOffsetX=prefs.getInt("battery_offset_x",0).coerceIn(-36,36)\n        if(android.os.Build.VERSION.SDK_INT>=31){views.setViewLayoutWidth(R.id.battery_visual,batterySize.toFloat(),android.util.TypedValue.COMPLEX_UNIT_DIP);views.setViewLayoutHeight(R.id.battery_visual,(batterySize*2/3).toFloat(),android.util.TypedValue.COMPLEX_UNIT_DIP);views.setViewLayoutMargin(R.id.battery_group,android.view.ViewGroup.MarginLayoutParams.MARGIN_START,batteryOffsetX.toFloat(),android.util.TypedValue.COMPLEX_UNIT_DIP)}
         val customBattery = File(context.filesDir, "battery_" + id + ".png")
         val batteryBitmap = if (customBattery.exists()) {
             val imported = BitmapFactory.decodeFile(customBattery.absolutePath)
             if (imported == null) {
-                WidgetArt.battery(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor)
+                WidgetArt.batteryColored(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor, batteryColor2, batteryColor3, batteryColorMode)
             } else if (prefs.getInt("battery_image_mode", 0) == 1) {
                 WidgetArt.batteryFromMask(imported, percent.coerceAtLeast(0), customBatteryColor, prefs.getInt("battery_fill_direction", 0))
             } else {

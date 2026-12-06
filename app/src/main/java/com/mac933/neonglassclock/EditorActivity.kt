@@ -38,6 +38,12 @@ class EditorActivity : Activity() {
     private var batteryStyle = 0
     private var batteryImageMode = 0
     private var batteryFillDirection = 0
+    private var batterySize = 48
+    private var batteryOffsetX = 0
+    private var batteryColor1 = Color.rgb(32,217,255)
+    private var batteryColor2 = Color.rgb(183,124,255)
+    private var batteryColor3 = Color.rgb(255,70,190)
+    private var batteryColorMode = 0
     private var glassBorder = true
     private var dateFormat = "EEE, d MMM"
     private var dateSize = 16
@@ -125,11 +131,11 @@ class EditorActivity : Activity() {
             } else {
                 val levels = intArrayOf(15, 50, 100)
                 previewBatteryViews.forEachIndexed { index, image ->
-                    image.setImageBitmap(WidgetArt.battery(144, 96, levels[index], batteryStyle, Color.rgb(32, 217, 255)))
+                    image.setImageBitmap(WidgetArt.batteryColored(144, 96, levels[index], batteryStyle, batteryColor1, batteryColor2, batteryColor3, batteryColorMode))
                 }
             }
         }
-        sizeLabel.text="Размер часов: $size sp"
+        previewBatteryViews.forEach { image -> image.layoutParams=(image.layoutParams ?: LinearLayout.LayoutParams(dp(batterySize),dp(batterySize*2/3))).apply { width=dp(batterySize);height=dp(batterySize*2/3) }; image.translationX=dp(batteryOffsetX).toFloat() }\n        sizeLabel.text="Размер часов: $size sp"
         glassLabel.text="Прозрачность стекла: $glassOpacity%"
     }
 
@@ -158,7 +164,7 @@ class EditorActivity : Activity() {
         alignment=prefs.getInt("alignment",1); offsetX=prefs.getInt("offset_x",0); offsetY=prefs.getInt("offset_y",0)
         glassOpacity=prefs.getInt("glass_opacity",92)
         glassColor=prefs.getInt("glass_color",Color.rgb(13,8,29)); colonColor=prefs.getInt("colon_color",Color.rgb(183,124,255))
-        batteryStyle=prefs.getInt("battery_style",0); batteryImageMode=prefs.getInt("battery_image_mode",0); batteryFillDirection=prefs.getInt("battery_fill_direction",0); glassBorder=prefs.getBoolean("glass_border",true); dateFormat=prefs.getString("date_format","EEE, d MMM") ?: "EEE, d MMM"; dateSize=prefs.getInt("date_size",16); dateColor=prefs.getInt("date_color",Color.rgb(211,139,255)); batteryPercentColor=prefs.getInt("battery_percent_color",Color.WHITE)
+        batteryStyle=prefs.getInt("battery_style",0); batteryImageMode=prefs.getInt("battery_image_mode",0); batteryFillDirection=prefs.getInt("battery_fill_direction",0); batterySize=prefs.getInt("battery_size",48); batteryOffsetX=prefs.getInt("battery_offset_x",0); batteryColor1=prefs.getInt("battery_color_1",Color.rgb(32,217,255)); batteryColor2=prefs.getInt("battery_color_2",Color.rgb(183,124,255)); batteryColor3=prefs.getInt("battery_color_3",Color.rgb(255,70,190)); batteryColorMode=prefs.getInt("battery_color_mode",0); glassBorder=prefs.getBoolean("glass_border",true); dateFormat=prefs.getString("date_format","EEE, d MMM") ?: "EEE, d MMM"; dateSize=prefs.getInt("date_size",16); dateColor=prefs.getInt("date_color",Color.rgb(211,139,255)); batteryPercentColor=prefs.getInt("battery_percent_color",Color.WHITE)
 
         root=LinearLayout(this).apply {
             orientation=LinearLayout.VERTICAL
@@ -252,33 +258,50 @@ class EditorActivity : Activity() {
     }
 
     private fun addBatteryStylePicker() {
-        root.addView(label("Стиль индикатора — нажми на вариант, чтобы выбрать"))
-        val names = listOf("Классическая", "Капсула", "Неоновая", "Сегментированная", "Вертикальная",
-            "Круговая", "Контурная линия", "HUD-линия", "Стеклянная", "Заполненная")
-        names.forEachIndexed { index, name ->
-            val item = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(8), dp(3), dp(8), dp(3))
-                setBackgroundColor(if (batteryStyle == index) Color.rgb(49, 37, 76) else Color.TRANSPARENT)
+        val names=listOf("Classic","Capsule","Neon","Segments","Vertical","Ring","Outline","HUD","Glass","Solid","Orbit Ring","Arc Gauge","Dual Ring","Pulse Dial","Segment Dial","Mini Gauge","Chrono Ring","Halo","Equalizer","Stacked Bars","Vertical Meter","Audio Bars","Twin Columns","Micro Bars","Power Tower","LED Columns","Dot Matrix","Pixel Grid","Round Pixels","Diamond Pixels","Micro Dots","Digital Matrix","Pixel Wave","Dot Gauge","Hex Gauge","Hex Core","Angular Ring","Tech Hex","Hex Pulse","Crystal Gauge","Polygon","Prism","Liquid Wave","Wave Fill","Segment Capsule","Soft Capsule","Pulse Bar","Slim Bar","Energy Stream","Fluid Meter")
+        root.addView(label("Выбери один из 50 готовых дизайнов батареи"))
+        val spinner=Spinner(this)
+        spinner.adapter=object:android.widget.BaseAdapter(){
+            override fun getCount()=names.size
+            override fun getItem(position:Int)=names[position]
+            override fun getItemId(position:Int)=position.toLong()
+            override fun getView(position:Int,convertView:View?,parent:android.view.ViewGroup?)=row(position)
+            override fun getDropDownView(position:Int,convertView:View?,parent:android.view.ViewGroup?)=row(position)
+            private fun row(position:Int):View{
+                val item=LinearLayout(this@EditorActivity).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(8),dp(3),dp(8),dp(3));setBackgroundColor(if(position==batteryStyle)Color.rgb(49,37,76)else Color.rgb(20,16,36))}
+                val image=ImageView(this@EditorActivity).apply{scaleType=ImageView.ScaleType.FIT_CENTER;setImageBitmap(WidgetArt.batteryColored(144,96,62,position,batteryColor1,batteryColor2,batteryColor3,batteryColorMode))}
+                item.addView(image,LinearLayout.LayoutParams(dp(82),dp(44)))
+                item.addView(TextView(this@EditorActivity).apply{text="${position+1}. ${names[position]}";textSize=14f;setTextColor(Color.WHITE);setPadding(dp(10),0,0,0)},LinearLayout.LayoutParams(0,dp(48),1f))
+                return item
             }
-            val sample = ImageView(this).apply {
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                setImageBitmap(WidgetArt.battery(144, 96, 62, index, Color.rgb(32, 217, 255)))
-            }
-            item.addView(sample, LinearLayout.LayoutParams(dp(104), dp(52)))
-            val title = TextView(this).apply {
-                text = name; textSize = 15f; setTextColor(Color.WHITE); setPadding(dp(12), 0, 0, 0)
-            }
-            item.addView(title, LinearLayout.LayoutParams(0, dp(52), 1f))
-            item.setOnClickListener {
-                batteryStyle = index
-                batteryImageMode = 0
-                refreshPreview()
-                Toast.makeText(this, "$name — выбран", Toast.LENGTH_SHORT).show()
-            }
-            root.addView(item)
         }
+        spinner.setSelection(batteryStyle.coerceIn(0,names.lastIndex))
+        spinner.onItemSelectedListener=object:android.widget.AdapterView.OnItemSelectedListener{
+            override fun onNothingSelected(parent:android.widget.AdapterView<*>?){}
+            override fun onItemSelected(parent:android.widget.AdapterView<*>?,view:View?,position:Int,id:Long){batteryStyle=position;batteryImageMode=0;refreshPreview()}
+        }
+        root.addView(spinner)
+    }
+    private fun chooseBatteryColor(slot:Int){
+        val initial=when(slot){1->batteryColor1;2->batteryColor2;else->batteryColor3}
+        val values=intArrayOf(Color.red(initial),Color.green(initial),Color.blue(initial))
+        val panel=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(12),dp(20),dp(8))}
+        val swatch=View(this).apply{setBackgroundColor(initial)}
+        panel.addView(swatch,LinearLayout.LayoutParams(-1,dp(40)))
+        val bars=ArrayList<SeekBar>()
+        listOf("Красный","Зелёный","Синий").forEachIndexed{index,title->
+            panel.addView(label(title))
+            val bar=SeekBar(this).apply{max=255;progress=values[index]}
+            bar.setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{
+                override fun onProgressChanged(s:SeekBar?,p:Int,fromUser:Boolean){values[index]=p;swatch.setBackgroundColor(Color.rgb(values[0],values[1],values[2]))}
+                override fun onStartTrackingTouch(s:SeekBar?){}
+                override fun onStopTrackingTouch(s:SeekBar?){}
+            })
+            bars.add(bar);panel.addView(bar)
+        }
+        android.app.AlertDialog.Builder(this).setTitle("Настройка цвета RGB").setView(panel).setNegativeButton("Отмена",null).setPositiveButton("Готово"){_,_->
+            val chosen=Color.rgb(values[0],values[1],values[2]);when(slot){1->batteryColor1=chosen;2->batteryColor2=chosen;else->batteryColor3=chosen};refreshPreview()
+        }.show()
     }
 
     private fun normalizeBatteryImage(source: Bitmap): Bitmap {
@@ -455,7 +478,7 @@ class EditorActivity : Activity() {
             .putInt("clock_size",size).putInt("color_mode",colorMode).putInt("alignment",alignment)
             .putInt("offset_x",offsetX).putInt("offset_y",offsetY)
             .putInt("glass_opacity",glassOpacity).putInt("glass_color",glassColor)
-            .putInt("colon_color",colonColor).putInt("battery_style",batteryStyle).putInt("battery_image_mode",batteryImageMode).putInt("battery_fill_direction",batteryFillDirection).putBoolean("glass_border",glassBorder)
+            .putInt("colon_color",colonColor).putInt("battery_style",batteryStyle).putInt("battery_image_mode",batteryImageMode).putInt("battery_fill_direction",batteryFillDirection).putInt("battery_size",batterySize).putInt("battery_offset_x",batteryOffsetX).putInt("battery_color_1",batteryColor1).putInt("battery_color_2",batteryColor2).putInt("battery_color_3",batteryColor3).putInt("battery_color_mode",batteryColorMode).putBoolean("glass_border",glassBorder)
             .putString("date_format",dateFormat).putInt("date_size",dateSize).putInt("date_color",dateColor).putInt("battery_percent_color",batteryPercentColor).putString("caption",caption.text.toString().take(32))
             .apply()
         if (isStandalonePreview) {
@@ -479,7 +502,7 @@ class EditorActivity : Activity() {
         prefs.edit().clear().apply()
         batteryImageFile().delete()
         size=58;colorMode=0;alignment=1;offsetX=0;offsetY=0;glassOpacity=92
-        glassColor=Color.rgb(13,8,29);colonColor=Color.rgb(183,124,255);batteryStyle=0;batteryImageMode=0;batteryFillDirection=0;glassBorder=true;dateFormat="EEE, d MMM";dateSize=16;dateColor=Color.rgb(211,139,255);batteryPercentColor=Color.WHITE
+        glassColor=Color.rgb(13,8,29);colonColor=Color.rgb(183,124,255);batteryStyle=0;batteryImageMode=0;batteryFillDirection=0;batterySize=48;batteryOffsetX=0;batteryColor1=Color.rgb(32,217,255);batteryColor2=Color.rgb(183,124,255);batteryColor3=Color.rgb(255,70,190);batteryColorMode=0;glassBorder=true;dateFormat="EEE, d MMM";dateSize=16;dateColor=Color.rgb(211,139,255);batteryPercentColor=Color.WHITE
         caption.setText("")
         applySettings()
         recreate()
