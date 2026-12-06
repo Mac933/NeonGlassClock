@@ -223,6 +223,12 @@ class EditorActivity : Activity() {
         }
         section("БАТАРЕЯ")
         addBatteryStylePicker()
+        addSlider("Размер значка батареи",20,76,batterySize,{batterySize=it},{ "$it dp" })
+        addSlider("Положение батареи по горизонтали", -36, 36, batteryOffsetX, { batteryOffsetX=it }, { if(it<0) "$it dp влево" else if(it>0) "+$it dp вправо" else "по центру" })
+        addSpinner("Цвет заливки",listOf("Один цвет","Градиент: 2 цвета","Градиент: 3 цвета","Радужный","Диагональный градиент"),batteryColorMode){batteryColorMode=it}
+        addButton("Цвет 1 — основной") { chooseBatteryColor(1) }
+        addButton("Цвет 2 — второй оттенок") { chooseBatteryColor(2) }
+        addButton("Цвет 3 — третий оттенок") { chooseBatteryColor(3) }
         addSpinner("Режим своего изображения",listOf("Показывать картинку как есть","Преобразовать силуэт в батарею"),batteryImageMode){batteryImageMode=it}
         addSpinner("Направление заполнения",listOf("Слева направо","Справа налево","Снизу вверх","Сверху вниз"),batteryFillDirection){batteryFillDirection=it}
         root.addView(label("Для автоматического заполнения лучше подходит PNG с прозрачным фоном и цельным светлым силуэтом батареи."))
