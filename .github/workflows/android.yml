@@ -53,19 +53,27 @@ jobs:
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/neonglass-release.jks"
           ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/neonglass-release.jks" gradle -PversionCode="$GITHUB_RUN_NUMBER" -PversionName="1.0.$GITHUB_RUN_NUMBER" assembleRelease --build-cache --parallel
           test -s app/build/outputs/apk/release/app-release.apk
+      - name: Verify signed release APK and version
+        if: ${{ success() && hashFiles('app/build/outputs/apk/release/app-release.apk') != '' }}
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "versionCode='$GITHUB_RUN_NUMBER' versionName='1.0.$GITHUB_RUN_NUMBER'"
       - name: Upload signed release APK
-        if: ${{ always() }}
+        if: ${{ success() && hashFiles('app/build/outputs/apk/release/app-release.apk') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: NeonGlassClock-signed-release-apk
+          name: NeonGlassClock-v1.0-${{ github.run_number }}-signed-release
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
       - name: Upload debug APK
+        if: ${{ success() }}
         uses: actions/upload-artifact@v4
         with:
-          name: NeonGlassClock-debug-apk
+          name: NeonGlassClock-v1.0-${{ github.run_number }}-debug
           path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: ignore
+          if-no-files-found: error
       - name: Prepare emulator results folder
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_emulator) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[emulator]')) }}
         run: mkdir -p emulator-results
