@@ -3,7 +3,6 @@ package com.mac933.neonglassclock
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
@@ -92,13 +91,11 @@ class EditorActivity : Activity() {
         previewClock.gravity=when(alignment){0->Gravity.CENTER_VERTICAL or Gravity.LEFT;2->Gravity.CENTER_VERTICAL or Gravity.RIGHT;else->Gravity.CENTER}
         previewClock.translationX=dp(offsetX).toFloat()
         previewClock.translationY=dp(offsetY).toFloat()
-        previewClock.setTextSkewX(-slant/100f)
         previewClock.setShadowLayer(10f,0f,0f,if(colorMode==2) Color.GRAY else Color.rgb(130,35,230))
         previewCaption.text=caption.text.toString().take(32)
         previewCaption.visibility=if(previewCaption.text.isBlank()) View.GONE else View.VISIBLE
         sizeLabel.text="Размер часов: $size sp"
         glassLabel.text="Прозрачность стекла: $glassOpacity%"
-        slantLabel.text="Наклон цифр: $slant%"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
