@@ -97,23 +97,15 @@ jobs:
             printf '%s\n' "$config_start" | tee emulator-results/configuration-start.txt
             sleep 3
             adb shell dumpsys activity activities > emulator-results/configuration-activities.txt
-            if ! grep -Eq '(mResumedActivity|topResumedActivity).*com\.mac933\.neonglassclock' emulator-results/configuration-activities.txt; then
-              echo "Configuration Activity did not become resumed. Activity dump follows:"
-              cat emulator-results/configuration-activities.txt
-              exit 1
-            fi
+            grep -Eq '(mResumedActivity|topResumedActivity).*com\.mac933\.neonglassclock' emulator-results/configuration-activities.txt || { echo "Configuration Activity did not become resumed. Activity dump follows:"; cat emulator-results/configuration-activities.txt; exit 1; }
             adb exec-out screencap -p > emulator-results/widget-configuration.png
             adb shell input keyevent 4
             sleep 2
             adb shell dumpsys activity activities > emulator-results/activities.txt
-            if ! grep -Eq '(mResumedActivity|topResumedActivity).*com\.mac933\.neonglassclock' emulator-results/activities.txt; then
-              echo "App Activity did not return to resumed state. Activity dump follows:"
-              cat emulator-results/activities.txt
-              exit 1
-            fi
+            grep -Eq '(mResumedActivity|topResumedActivity).*com\.mac933\.neonglassclock' emulator-results/activities.txt || { echo "App Activity did not return to resumed state. Activity dump follows:"; cat emulator-results/activities.txt; exit 1; }
             adb exec-out screencap -p > emulator-results/launch.png
             adb logcat -d -t 5000 > emulator-results/logcat.txt
-            if grep -E "FATAL EXCEPTION|Process: com.mac933.neonglassclock" emulator-results/logcat.txt; then exit 1; fi
+            grep -Eq "FATAL EXCEPTION|Process: com.mac933.neonglassclock" emulator-results/logcat.txt && exit 1 || true
       - name: Upload emulator results
         if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.run_emulator) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[emulator]'))) }}
         uses: actions/upload-artifact@v4
