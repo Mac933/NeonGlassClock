@@ -135,7 +135,8 @@ class EditorActivity : Activity() {
                 }
             }
         }
-        previewBatteryViews.forEach { image -> image.layoutParams=(image.layoutParams ?: LinearLayout.LayoutParams(dp(batterySize),dp(batterySize*2/3))).apply { width=dp(batterySize);height=dp(batterySize*2/3) }; image.translationX=dp(batteryOffsetX).toFloat() }\n        sizeLabel.text="Размер часов: $size sp"
+        previewBatteryViews.forEach { image -> image.layoutParams=(image.layoutParams ?: LinearLayout.LayoutParams(dp(batterySize),dp(batterySize*2/3))).apply { width=dp(batterySize);height=dp(batterySize*2/3) }; image.translationX=dp(batteryOffsetX).toFloat() }
+        sizeLabel.text="Размер часов: $size sp"
         glassLabel.text="Прозрачность стекла: $glassOpacity%"
     }
 
