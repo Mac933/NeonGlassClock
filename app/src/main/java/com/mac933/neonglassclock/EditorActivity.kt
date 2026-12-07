@@ -180,7 +180,7 @@ class EditorActivity : Activity() {
         previewPanel.addView(previewCaption)
         val batteryPreviewRow = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER;clipChildren=false;clipToPadding=false }
         val batteryPreview = ImageView(this).apply { scaleType=ImageView.ScaleType.FIT_CENTER }
-        batteryPreviewViews=listOf(batteryPreview)
+        previewBatteryViews=listOf(batteryPreview)
         batteryPreviewRow.addView(batteryPreview,LinearLayout.LayoutParams(dp(batterySize),dp(batterySize*2/3)))
         previewPanel.addView(batteryPreviewRow,LinearLayout.LayoutParams(-1,dp(48)))
         root=LinearLayout(this).apply {
