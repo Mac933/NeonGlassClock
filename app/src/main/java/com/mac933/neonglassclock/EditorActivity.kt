@@ -53,6 +53,7 @@ class EditorActivity : Activity() {
     private lateinit var previewClock: TextView
     private lateinit var previewCaption: TextView
     private lateinit var previewBatteryViews: List<ImageView>
+    private lateinit var previewBatteryGroup: View
     private lateinit var designReferencePreview: ImageView
     private lateinit var caption: EditText
     private lateinit var sizeLabel: TextView
@@ -135,7 +136,7 @@ class EditorActivity : Activity() {
                 }
             }
         }
-        previewBatteryViews.forEach { image -> image.layoutParams=(image.layoutParams ?: LinearLayout.LayoutParams(dp(batterySize),dp(batterySize*2/3))).apply { width=dp(batterySize);height=dp(batterySize*2/3) }; image.translationX=dp(batteryOffsetX).toFloat() }
+        previewBatteryViews.forEach { image -> image.layoutParams=(image.layoutParams ?: LinearLayout.LayoutParams(dp(batterySize),dp(batterySize*2/3))).apply { width=dp(batterySize);height=dp(batterySize*2/3) } }; if (::previewBatteryGroup.isInitialized) { previewBatteryGroup.translationX=dp(batteryOffsetX).toFloat(); previewBatteryGroup.translationY=dp(prefs.getInt("battery_offset_y",0)).toFloat() }
         sizeLabel.text="Размер часов: $size sp"
         glassLabel.text="Прозрачность стекла: $glassOpacity%"
     }
@@ -183,6 +184,7 @@ class EditorActivity : Activity() {
         previewContentRow.addView(previewClock,LinearLayout.LayoutParams(0,dp(62),1f))
         previewContentRow.addView(View(this).apply { setBackgroundColor(Color.rgb(80,65,150) ) },LinearLayout.LayoutParams(dp(1),dp(48)))
         val batteryPreviewColumn=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;clipChildren=false;clipToPadding=false }
+        previewBatteryGroup=batteryPreviewColumn
         val batteryPreview=ImageView(this).apply { scaleType=ImageView.ScaleType.FIT_CENTER }
         previewBatteryViews=listOf(batteryPreview)
         batteryPreviewColumn.addView(batteryPreview,LinearLayout.LayoutParams(dp(batterySize),dp(batterySize*2/3)))
