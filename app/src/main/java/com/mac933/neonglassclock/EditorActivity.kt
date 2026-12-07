@@ -169,20 +169,28 @@ class EditorActivity : Activity() {
 
         val previewPanel=LinearLayout(this).apply {
             orientation=LinearLayout.VERTICAL
-            setPadding(dp(20),dp(8),dp(20),dp(8))
-            setBackgroundColor(Color.rgb(13,10,28))
+            setPadding(dp(14),dp(10),dp(14),dp(10))
+            background=android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(25,15,48),Color.rgb(5,15,38),Color.rgb(8,28,48))
+            ).apply { cornerRadius=dp(22).toFloat();setStroke(dp(1),Color.rgb(105,65,190)) }
+            clipChildren=false;clipToPadding=false
         }
-        previewPanel.addView(TextView(this).apply { text="NeonGlassClock Studio"; textSize=22f;setTextColor(Color.WHITE);typeface=Typeface.DEFAULT_BOLD })
-        previewPanel.addView(label("Предпросмотр • живой уровень"))
-        previewClock=TextView(this).apply { typeface=Typeface.create("sans-serif-black",Typeface.BOLD_ITALIC);includeFontPadding=false;gravity=Gravity.CENTER;setPadding(dp(4),dp(2),dp(4),dp(2)) }
-        previewPanel.addView(previewClock,LinearLayout.LayoutParams(-1,dp(66)))
-        previewCaption=TextView(this).apply { textSize=12f;gravity=Gravity.CENTER;setTextColor(Color.CYAN) }
-        previewPanel.addView(previewCaption)
-        val batteryPreviewRow = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER;clipChildren=false;clipToPadding=false }
-        val batteryPreview = ImageView(this).apply { scaleType=ImageView.ScaleType.FIT_CENTER }
+        previewPanel.addView(TextView(this).apply { text="NEONGLASSCLOCK  •  ПРЕДПРОСМОТР"; textSize=11f;setTextColor(Color.rgb(185,145,255));typeface=Typeface.DEFAULT_BOLD;letterSpacing=.06f })
+        previewPanel.addView(TextView(this).apply { text="Сб, 6 дек."; textSize=14f;setTextColor(dateColor);typeface=Typeface.DEFAULT_BOLD;gravity=Gravity.CENTER_HORIZONTAL })
+        val previewContentRow=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;clipChildren=false;clipToPadding=false }
+        previewClock=TextView(this).apply { typeface=Typeface.create("sans-serif-black",Typeface.BOLD_ITALIC);includeFontPadding=false;gravity=Gravity.CENTER;setPadding(dp(2),dp(2),dp(2),dp(2));setShadowLayer(8f,0f,0f,Color.rgb(105,35,220)) }
+        previewContentRow.addView(previewClock,LinearLayout.LayoutParams(0,dp(62),1f))
+        previewContentRow.addView(View(this).apply { setBackgroundColor(Color.rgb(80,65,150) ) },LinearLayout.LayoutParams(dp(1),dp(48)))
+        val batteryPreviewColumn=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;clipChildren=false;clipToPadding=false }
+        val batteryPreview=ImageView(this).apply { scaleType=ImageView.ScaleType.FIT_CENTER }
         previewBatteryViews=listOf(batteryPreview)
-        batteryPreviewRow.addView(batteryPreview,LinearLayout.LayoutParams(dp(batterySize),dp(batterySize*2/3)))
-        previewPanel.addView(batteryPreviewRow,LinearLayout.LayoutParams(-1,dp(48)))
+        batteryPreviewColumn.addView(batteryPreview,LinearLayout.LayoutParams(dp(batterySize),dp(batterySize*2/3)))
+        batteryPreviewColumn.addView(TextView(this).apply { text="62%";textSize=12f;setTextColor(batteryPercentColor);gravity=Gravity.CENTER;typeface=Typeface.DEFAULT_BOLD },LinearLayout.LayoutParams(-1,dp(20)))
+        previewContentRow.addView(batteryPreviewColumn,LinearLayout.LayoutParams(dp(74),dp(78)))
+        previewPanel.addView(previewContentRow,LinearLayout.LayoutParams(-1,dp(82)))
+        previewCaption=TextView(this).apply { textSize=11f;gravity=Gravity.CENTER;setTextColor(Color.rgb(72,223,255)) }
+        previewPanel.addView(previewCaption)
         root=LinearLayout(this).apply {
             orientation=LinearLayout.VERTICAL
             setPadding(dp(20),dp(18),dp(20),dp(24))
@@ -265,7 +273,7 @@ class EditorActivity : Activity() {
         refreshPreview()
         refreshDesignReferencePreview()
         val page=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setBackgroundColor(Color.rgb(13,10,28)) }
-        page.addView(previewPanel,LinearLayout.LayoutParams(-1,dp(190)))
+        page.addView(previewPanel,LinearLayout.LayoutParams(-1,dp(188)))
         page.addView(ScrollView(this).apply { isFillViewport=true;addView(root) },LinearLayout.LayoutParams(-1,0,1f))
         setContentView(page)
     }
