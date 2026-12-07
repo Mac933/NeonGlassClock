@@ -122,16 +122,16 @@ class EditorActivity : Activity() {
             if (importedFile.exists() && batteryImageMode == 1) {
                 val source = BitmapFactory.decodeFile(importedFile.absolutePath)
                 if (source != null) {
-                    val levels = intArrayOf(15, 50, 100)
-                    previewBatteryViews.forEachIndexed { index, image ->
-                        image.setImageBitmap(WidgetArt.batteryFromMaskColored(source, levels[index], batteryColor1, batteryColor2, batteryColor3, batteryColorMode, batteryFillDirection))
+                    val level = 62
+                    previewBatteryViews.forEach { image ->
+                        image.setImageBitmap(WidgetArt.batteryFromMaskColored(source, level, batteryColor1, batteryColor2, batteryColor3, batteryColorMode, batteryFillDirection))
                     }
                     source.recycle()
                 }
             } else {
-                val levels = intArrayOf(15, 50, 100)
-                previewBatteryViews.forEachIndexed { index, image ->
-                    image.setImageBitmap(WidgetArt.batteryColored(144, 96, levels[index], batteryStyle, batteryColor1, batteryColor2, batteryColor3, batteryColorMode))
+                val level = 62
+                previewBatteryViews.forEach { image ->
+                    image.setImageBitmap(WidgetArt.batteryColored(144, 96, level, batteryStyle, batteryColor1, batteryColor2, batteryColor3, batteryColorMode))
                 }
             }
         }
@@ -167,24 +167,27 @@ class EditorActivity : Activity() {
         glassColor=prefs.getInt("glass_color",Color.rgb(13,8,29)); colonColor=prefs.getInt("colon_color",Color.rgb(183,124,255))
         batteryStyle=prefs.getInt("battery_style",0); batteryImageMode=prefs.getInt("battery_image_mode",0); batteryFillDirection=prefs.getInt("battery_fill_direction",0); batterySize=prefs.getInt("battery_size",48); batteryOffsetX=prefs.getInt("battery_offset_x",0); batteryColor1=prefs.getInt("battery_color_1",Color.rgb(32,217,255)); batteryColor2=prefs.getInt("battery_color_2",Color.rgb(183,124,255)); batteryColor3=prefs.getInt("battery_color_3",Color.rgb(255,70,190)); batteryColorMode=prefs.getInt("battery_color_mode",0); glassBorder=prefs.getBoolean("glass_border",true); dateFormat=prefs.getString("date_format","EEE, d MMM") ?: "EEE, d MMM"; dateSize=prefs.getInt("date_size",16); dateColor=prefs.getInt("date_color",Color.rgb(211,139,255)); batteryPercentColor=prefs.getInt("battery_percent_color",Color.WHITE)
 
+        val previewPanel=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL
+            setPadding(dp(20),dp(8),dp(20),dp(8))
+            setBackgroundColor(Color.rgb(13,10,28))
+        }
+        previewPanel.addView(TextView(this).apply { text="NeonGlassClock Studio"; textSize=22f;setTextColor(Color.WHITE);typeface=Typeface.DEFAULT_BOLD })
+        previewPanel.addView(label("Предпросмотр • живой уровень"))
+        previewClock=TextView(this).apply { typeface=Typeface.create("sans-serif-black",Typeface.BOLD_ITALIC);includeFontPadding=false;gravity=Gravity.CENTER;setPadding(dp(4),dp(2),dp(4),dp(2)) }
+        previewPanel.addView(previewClock,LinearLayout.LayoutParams(-1,dp(66)))
+        previewCaption=TextView(this).apply { textSize=12f;gravity=Gravity.CENTER;setTextColor(Color.CYAN) }
+        previewPanel.addView(previewCaption)
+        val batteryPreviewRow = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER;clipChildren=false;clipToPadding=false }
+        val batteryPreview = ImageView(this).apply { scaleType=ImageView.ScaleType.FIT_CENTER }
+        batteryPreviewViews=listOf(batteryPreview)
+        batteryPreviewRow.addView(batteryPreview,LinearLayout.LayoutParams(dp(batterySize),dp(batterySize*2/3)))
+        previewPanel.addView(batteryPreviewRow,LinearLayout.LayoutParams(-1,dp(48)))
         root=LinearLayout(this).apply {
             orientation=LinearLayout.VERTICAL
             setPadding(dp(20),dp(18),dp(20),dp(24))
             setBackgroundColor(Color.rgb(13,10,28))
         }
-        root.addView(TextView(this).apply { text="NeonGlassClock Studio"; textSize=25f;setTextColor(Color.WHITE);typeface=Typeface.DEFAULT_BOLD })
-        root.addView(label("Предпросмотр"))
-        previewClock=TextView(this).apply { typeface=Typeface.create("sans-serif-black",Typeface.BOLD_ITALIC);includeFontPadding=false;gravity=Gravity.CENTER;setPadding(dp(4),dp(6),dp(4),dp(6)) }
-        root.addView(previewClock,LinearLayout.LayoutParams(-1,dp(100)))
-        previewCaption=TextView(this).apply { textSize=12f;gravity=Gravity.CENTER;setTextColor(Color.CYAN) }
-        root.addView(previewCaption)
-        val batteryPreviewRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        previewBatteryViews = (0..2).map { index ->
-            val image = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
-            batteryPreviewRow.addView(image, LinearLayout.LayoutParams(0, dp(54), 1f))
-            image
-        }
-        root.addView(batteryPreviewRow, LinearLayout.LayoutParams(-1, dp(60)))
         designReferencePreview = ImageView(this).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER
             adjustViewBounds = true
@@ -261,7 +264,10 @@ class EditorActivity : Activity() {
         root.addView(label("Настройки сохраняются отдельно для этого экземпляра виджета."))
         refreshPreview()
         refreshDesignReferencePreview()
-        setContentView(ScrollView(this).apply { isFillViewport=true;addView(root) })
+        val page=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setBackgroundColor(Color.rgb(13,10,28)) }
+        page.addView(previewPanel,LinearLayout.LayoutParams(-1,dp(190)))
+        page.addView(ScrollView(this).apply { isFillViewport=true;addView(root) },LinearLayout.LayoutParams(-1,0,1f))
+        setContentView(page)
     }
 
     private fun addBatteryStylePicker() {
