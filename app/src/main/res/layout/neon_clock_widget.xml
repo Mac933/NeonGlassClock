@@ -133,6 +133,31 @@
                     android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
+        <LinearLayout
+            android:id="@+id/reference_charging_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:visibility="gone">
+            <View android:layout_width="0dp" android:layout_height="2dp" android:layout_weight="1" android:background="#887C36FF" />
+            <TextView
+                android:id="@+id/reference_charging_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:text="Charging"
+                android:textColor="#E8F52B"
+                android:textSize="20sp"
+                android:textStyle="bold|italic"
+                android:fontFamily="sans-serif-black"
+                android:shadowColor="#B8F52B"
+                android:shadowDx="0"
+                android:shadowDy="0"
+                android:shadowRadius="8" />
+            <View android:layout_width="0dp" android:layout_height="2dp" android:layout_weight="1" android:background="#8832FF78" />
+        </LinearLayout>
         <TextView
             android:id="@+id/custom_caption"
             android:layout_width="wrap_content"
