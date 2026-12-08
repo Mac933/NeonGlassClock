@@ -281,7 +281,7 @@ class EditorActivity : Activity() {
     }
 
     private fun addBatteryStylePicker() {
-        val names=listOf("Classic","Capsule","Neon","Segments","Vertical","Ring","Outline","HUD","Glass","Solid","Orbit Ring","Arc Gauge","Dual Ring","Pulse Dial","Segment Dial","Mini Gauge","Chrono Ring","Halo","Equalizer","Stacked Bars","Vertical Meter","Audio Bars","Twin Columns","Micro Bars","Power Tower","LED Columns","Dot Matrix","Pixel Grid","Round Pixels","Diamond Pixels","Micro Dots","Digital Matrix","Pixel Wave","Dot Gauge","Hex Gauge","Hex Core","Angular Ring","Tech Hex","Hex Pulse","Crystal Gauge","Polygon","Prism","Liquid Wave","Wave Fill","Segment Capsule","Soft Capsule","Pulse Bar","Slim Bar","Energy Stream","Fluid Meter")
+        val names=listOf("Classic","Capsule","Neon","Segments","Vertical","Ring","Outline","HUD","Glass","Solid","Orbit Ring","Arc Gauge","Dual Ring","Pulse Dial","Segment Dial","Mini Gauge","Chrono Ring","Halo","Equalizer","Stacked Bars","Vertical Meter","Audio Bars","Twin Columns","Micro Bars","Power Tower","LED Columns","Dot Matrix","Pixel Grid","Round Pixels","Diamond Pixels","Micro Dots","Digital Matrix","Pixel Wave","Dot Gauge","Hex Gauge","Hex Core","Angular Ring","Tech Hex","Hex Pulse","Crystal Gauge","Polygon","Prism","Liquid Wave","Wave Fill","Segment Capsule","Soft Capsule","Pulse Bar","Slim Bar","Energy Stream","Fluid Meter","Neon Charge — reference")
         root.addView(label("Выбери один из 50 готовых дизайнов батареи"))
         val spinner=Spinner(this)
         spinner.adapter=object:android.widget.BaseAdapter(){

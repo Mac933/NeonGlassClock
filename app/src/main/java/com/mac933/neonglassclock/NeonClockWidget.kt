@@ -170,7 +170,8 @@ class NeonClockWidget : AppWidgetProvider() {
         views.setTextViewText(R.id.battery_percent, if (percent >= 0) "$percent%" else "--%")
         views.setTextColor(R.id.battery_percent, prefs.getInt("battery_percent_color", Color.WHITE))
         views.setTextViewTextSize(R.id.battery_percent, 2, prefs.getInt("battery_percent_size", 22).coerceIn(12,30).toFloat())
-        val batteryStyle = prefs.getInt("battery_style", 0).coerceIn(0,49)
+        val batteryStyle = prefs.getInt("battery_style", 0).coerceIn(0,50)
+        val charging = status == 2 || status == 5
         val customBatteryColor = prefs.getInt("battery_color_1", prefs.getInt("battery_color", batteryColor(percent.coerceAtLeast(0))))
         val batteryColor2 = prefs.getInt("battery_color_2", Color.rgb(183, 124, 255))
         val batteryColor3 = prefs.getInt("battery_color_3", Color.rgb(255, 70, 190))
@@ -186,7 +187,7 @@ class NeonClockWidget : AppWidgetProvider() {
         val batteryBitmap = if (customBattery.exists()) {
             val imported = BitmapFactory.decodeFile(customBattery.absolutePath)
             if (imported == null) {
-                WidgetArt.batteryColored(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor, batteryColor2, batteryColor3, batteryColorMode)
+                WidgetArt.batteryColored(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor, batteryColor2, batteryColor3, batteryColorMode, charging)
             } else if (prefs.getInt("battery_image_mode", 0) == 1) {
                 WidgetArt.batteryFromMaskColored(imported, percent.coerceAtLeast(0), customBatteryColor, batteryColor2, batteryColor3, batteryColorMode, prefs.getInt("battery_fill_direction", 0))
             } else {
@@ -196,7 +197,6 @@ class NeonClockWidget : AppWidgetProvider() {
             WidgetArt.batteryColored(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor, batteryColor2, batteryColor3, batteryColorMode)
         }
         views.setImageViewBitmap(R.id.battery_visual, batteryBitmap)
-        val charging = status == 2 || status == 5
         views.setTextViewText(R.id.battery_icon, "⚡")
         views.setViewVisibility(R.id.battery_icon, if (charging) View.VISIBLE else View.GONE)
         views.setTextViewText(R.id.charging_status, if (charging) "Charging" else "")
