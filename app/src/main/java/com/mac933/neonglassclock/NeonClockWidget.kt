@@ -169,7 +169,7 @@ class NeonClockWidget : AppWidgetProvider() {
 
         val batteryStyle = prefs.getInt("battery_style", 0).coerceIn(0,50)
         views.setTextViewText(R.id.battery_percent, if (percent >= 0) "$percent%" else "--%")
-        views.setTextColor(R.id.battery_percent, if (batteryStyle == 50) Color.rgb(48,255,0) else prefs.getInt("battery_percent_color", Color.WHITE))
+        views.setTextColor(R.id.battery_percent, if (batteryStyle == 50) Color.WHITE else prefs.getInt("battery_percent_color", Color.WHITE))
         views.setTextViewTextSize(R.id.battery_percent, 2, prefs.getInt("battery_percent_size", 22).coerceIn(12,30).toFloat())
         val charging = status == 2 || status == 5
         val customBatteryColor = prefs.getInt("battery_color_1", prefs.getInt("battery_color", batteryColor(percent.coerceAtLeast(0))))
@@ -203,8 +203,10 @@ class NeonClockWidget : AppWidgetProvider() {
         views.setImageViewBitmap(R.id.battery_visual, batteryBitmap)
         views.setTextViewText(R.id.battery_icon, "⚡")
         views.setViewVisibility(R.id.battery_icon, if (charging && batteryStyle != 50) View.VISIBLE else View.GONE)
-        views.setTextViewText(R.id.charging_status, if (charging) "Charging" else "")
-        views.setViewVisibility(R.id.charging_status, if (charging) View.VISIBLE else View.GONE)
+        views.setTextViewText(R.id.charging_status, if (charging && batteryStyle != 50) "Charging" else "")
+        views.setViewVisibility(R.id.charging_status, if (charging && batteryStyle != 50) View.VISIBLE else View.GONE)
+        views.setTextViewText(R.id.reference_charging_text, "Charging")
+        views.setViewVisibility(R.id.reference_charging_row, if (batteryStyle == 50 && charging) View.VISIBLE else View.GONE)
 
         val edit = PendingIntent.getActivity(
             context, id, Intent(context, EditorActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
