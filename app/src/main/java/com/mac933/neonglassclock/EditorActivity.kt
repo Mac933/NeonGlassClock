@@ -178,7 +178,18 @@ class EditorActivity : Activity() {
             ).apply { cornerRadius=dp(22).toFloat();setStroke(dp(1),Color.rgb(105,65,190)) }
             clipChildren=false;clipToPadding=false
         }
-        previewPanel.addView(TextView(this).apply { text="NEONGLASSCLOCK  •  ПРЕДПРОСМОТР"; textSize=11f;setTextColor(Color.rgb(185,145,255));typeface=Typeface.DEFAULT_BOLD;letterSpacing=.06f })
+        val previewHeader = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
+        previewHeader.addView(TextView(this).apply {
+            text="NEONGLASSCLOCK  •  ПРЕДПРОСМОТР"; textSize=11f
+            setTextColor(Color.rgb(185,145,255)); typeface=Typeface.DEFAULT_BOLD; letterSpacing=.03f
+        }, LinearLayout.LayoutParams(0, dp(36), 1f))
+        previewHeader.addView(Button(this).apply {
+            text="ПРИМЕНИТЬ"; textSize=11f; minHeight=dp(38); minimumHeight=dp(38)
+            setPadding(dp(10), 0, dp(10), 0)
+            contentDescription="Применить настройки виджета"
+            setOnClickListener { applySettings() }
+        }, LinearLayout.LayoutParams(-2, dp(38)))
+        previewPanel.addView(previewHeader)
         previewPanel.addView(TextView(this).apply { text="Сб, 6 дек."; textSize=14f;setTextColor(dateColor);typeface=Typeface.DEFAULT_BOLD;gravity=Gravity.CENTER_HORIZONTAL })
         val previewContentRow=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;clipChildren=false;clipToPadding=false }
         previewClock=TextView(this).apply { typeface=Typeface.create("sans-serif-black",Typeface.BOLD_ITALIC);includeFontPadding=false;gravity=Gravity.CENTER;setPadding(dp(2),dp(2),dp(2),dp(2));setShadowLayer(8f,0f,0f,Color.rgb(105,35,220)) }
@@ -277,7 +288,6 @@ class EditorActivity : Activity() {
             setText(prefs.getString("caption","") ?: "")
         }
         root.addView(caption)
-        addButton("ПРИМЕНИТЬ НАСТРОЙКИ"){applySettings()}
         addButton("СБРОСИТЬ ОФОРМЛЕНИЕ"){resetSettings()}
         root.addView(label("Настройки сохраняются отдельно для этого экземпляра виджета."))
         refreshPreview()
