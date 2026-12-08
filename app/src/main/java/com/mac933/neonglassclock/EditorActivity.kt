@@ -8,6 +8,8 @@ import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -52,6 +54,10 @@ class EditorActivity : Activity() {
     private var selectedTheme = 0
     private lateinit var root: LinearLayout
     private lateinit var previewClock: TextView
+    private lateinit var previewDate: TextView
+    private lateinit var previewBatteryPercent: TextView
+    private val previewHandler = Handler(Looper.getMainLooper())
+    private val livePreviewUpdater = object : Runnable { override fun run() { if (!isFinishing) { updateLivePreview(); previewHandler.postDelayed(this, 1000L) } } }
     private lateinit var previewCaption: TextView
     private lateinit var previewBatteryViews: List<ImageView>
     private lateinit var previewBatteryGroup: View
@@ -107,11 +113,7 @@ class EditorActivity : Activity() {
     }
 
     private fun refreshPreview() {
-        val sample=android.text.SpannableString("08:45")
-        sample.setSpan(android.text.style.ForegroundColorSpan(hoursColor()),0,2,0)
-        sample.setSpan(android.text.style.ForegroundColorSpan(colonColor),2,3,0)
-        sample.setSpan(android.text.style.ForegroundColorSpan(minutesColor()),3,5,0)
-        previewClock.text=sample
+        updateLivePreview()
         previewClock.textSize=size.toFloat()
         previewClock.gravity=when(alignment){0->Gravity.CENTER_VERTICAL or Gravity.LEFT;2->Gravity.CENTER_VERTICAL or Gravity.RIGHT;else->Gravity.CENTER}
         previewClock.translationX=dp(offsetX).toFloat()
@@ -141,6 +143,41 @@ class EditorActivity : Activity() {
         sizeLabel.text="Размер часов: $size sp"
         glassLabel.text="Прозрачность стекла: $glassOpacity%"
     }
+
+    private fun updateLivePreview() {
+        if (!::previewClock.isInitialized) return
+        val now = java.util.Calendar.getInstance()
+        val time = java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm", java.util.Locale.getDefault()).format(now.time)
+        val sample = android.text.SpannableString(time)
+        val colon = time.indexOf(':')
+        if (colon > 0) {
+            sample.setSpan(android.text.style.ForegroundColorSpan(hoursColor()),0,colon,0)
+            sample.setSpan(android.text.style.ForegroundColorSpan(colonColor),colon,colon+1,0)
+            sample.setSpan(android.text.style.ForegroundColorSpan(minutesColor()),colon+1,time.length,0)
+        }
+        previewClock.text=sample
+        if (::previewDate.isInitialized) previewDate.text=java.text.SimpleDateFormat(dateFormat,java.util.Locale.getDefault()).format(now.time)
+        val battery = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = battery?.getIntExtra("level",-1) ?: -1
+        val scale = (battery?.getIntExtra("scale",100) ?: 100).coerceAtLeast(1)
+        val percent = if(level >= 0) (level*100/scale).coerceIn(0,100) else -1
+        val status = battery?.getIntExtra("status",0) ?: 0
+        val charging = status == 2 || status == 5
+        if (::previewBatteryPercent.isInitialized) previewBatteryPercent.text=if(percent>=0) "${percent}%" else "--%"
+        if (::previewBatteryViews.isInitialized && percent>=0) {
+            val importedFile=batteryImageFile()
+            if(importedFile.exists() && batteryImageMode==1) {
+                val source=BitmapFactory.decodeFile(importedFile.absolutePath)
+                if(source!=null) {
+                    previewBatteryViews.forEach { it.setImageBitmap(WidgetArt.batteryFromMaskColored(source,percent,batteryColor1,batteryColor2,batteryColor3,batteryColorMode,batteryFillDirection)) }
+                    source.recycle()
+                }
+            } else previewBatteryViews.forEach { it.setImageBitmap(WidgetArt.batteryColored(144,96,percent,batteryStyle,batteryColor1,batteryColor2,batteryColor3,batteryColorMode,charging)) }
+        }
+    }
+
+    override fun onResume() { super.onResume(); previewHandler.removeCallbacks(livePreviewUpdater); previewHandler.post(livePreviewUpdater) }
+    override fun onPause() { previewHandler.removeCallbacks(livePreviewUpdater); super.onPause() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -184,7 +221,8 @@ class EditorActivity : Activity() {
             setTextColor(Color.rgb(185,145,255)); typeface=Typeface.DEFAULT_BOLD; letterSpacing=.03f
         }, LinearLayout.LayoutParams(0, dp(36), 1f))
         previewPanel.addView(previewHeader)
-        previewPanel.addView(TextView(this).apply { text="Сб, 6 дек."; textSize=14f;setTextColor(dateColor);typeface=Typeface.DEFAULT_BOLD;gravity=Gravity.CENTER_HORIZONTAL })
+        previewDate=TextView(this).apply { textSize=14f;setTextColor(dateColor);typeface=Typeface.DEFAULT_BOLD;gravity=Gravity.CENTER_HORIZONTAL }
+        previewPanel.addView(previewDate)
         val previewContentRow=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;clipChildren=false;clipToPadding=false }
         previewClock=TextView(this).apply { typeface=Typeface.create("sans-serif-black",Typeface.BOLD_ITALIC);includeFontPadding=false;gravity=Gravity.CENTER;setPadding(dp(2),dp(2),dp(2),dp(2));setShadowLayer(8f,0f,0f,Color.rgb(105,35,220)) }
         previewContentRow.addView(previewClock,LinearLayout.LayoutParams(0,dp(62),1f))
@@ -194,7 +232,8 @@ class EditorActivity : Activity() {
         val batteryPreview=ImageView(this).apply { scaleType=ImageView.ScaleType.FIT_CENTER }
         previewBatteryViews=listOf(batteryPreview)
         batteryPreviewColumn.addView(batteryPreview,LinearLayout.LayoutParams(dp(batterySize),dp(batterySize*2/3)))
-        batteryPreviewColumn.addView(TextView(this).apply { text="62%";textSize=12f;setTextColor(batteryPercentColor);gravity=Gravity.CENTER;typeface=Typeface.DEFAULT_BOLD },LinearLayout.LayoutParams(-1,dp(20)))
+        previewBatteryPercent=TextView(this).apply { textSize=12f;setTextColor(batteryPercentColor);gravity=Gravity.CENTER;typeface=Typeface.DEFAULT_BOLD }
+        batteryPreviewColumn.addView(previewBatteryPercent,LinearLayout.LayoutParams(-1,dp(20)))
         previewContentRow.addView(batteryPreviewColumn,LinearLayout.LayoutParams(dp(74),dp(78)))
         previewPanel.addView(previewContentRow,LinearLayout.LayoutParams(-1,dp(82)))
         previewCaption=TextView(this).apply { textSize=11f;gravity=Gravity.CENTER;setTextColor(Color.rgb(72,223,255)) }
