@@ -205,8 +205,9 @@ class NeonClockWidget : AppWidgetProvider() {
         views.setViewVisibility(R.id.battery_icon, if (charging && batteryStyle != 50) View.VISIBLE else View.GONE)
         views.setTextViewText(R.id.charging_status, if (charging && batteryStyle != 50) "Charging" else "")
         views.setViewVisibility(R.id.charging_status, if (charging && batteryStyle != 50) View.VISIBLE else View.GONE)
-        views.setTextViewText(R.id.reference_charging_text, "Charging")
-        views.setViewVisibility(R.id.reference_charging_row, if (batteryStyle == 50 && charging) View.VISIBLE else View.GONE)
+        views.setTextViewText(R.id.reference_charging_text, if (charging) "Charging" else "Battery")
+        // Reference design keeps the lower label and neon divider visible even when unplugged.
+        views.setViewVisibility(R.id.reference_charging_row, if (batteryStyle == 50) View.VISIBLE else View.GONE)
 
         val edit = PendingIntent.getActivity(
             context, id, Intent(context, EditorActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
