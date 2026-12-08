@@ -217,7 +217,8 @@ class NeonClockWidget : AppWidgetProvider() {
         listOf(
             R.id.widget_root, R.id.widget_content, R.id.time_row, R.id.clock_group,
             R.id.time_hours, R.id.time_colon, R.id.time_minutes, R.id.date_text,
-            R.id.battery_visual, R.id.battery_percent, R.id.custom_caption
+            R.id.battery_visual, R.id.battery_percent, R.id.reference_charging_row,
+            R.id.reference_charging_text, R.id.custom_caption
         ).forEach { views.setOnClickPendingIntent(it, edit) }
         manager.updateAppWidget(id, views)
     }
