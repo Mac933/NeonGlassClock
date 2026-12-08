@@ -34,16 +34,24 @@ object WidgetArt {
         paint.shader = null
         if (border) {
             paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 2f
-            paint.color = Color.argb(150, 66, 220, 255)
+            paint.strokeWidth = 8f
+            paint.color = Color.argb(48, 150, 30, 255)
             canvas.drawRoundRect(rect, radius, radius, paint)
+            paint.strokeWidth = 3f
+            paint.shader = LinearGradient(
+                0f, 0f, w.toFloat(), 0f,
+                intArrayOf(Color.rgb(205, 20, 255), Color.rgb(80, 65, 255), Color.rgb(20, 205, 255)),
+                null, Shader.TileMode.CLAMP
+            )
+            canvas.drawRoundRect(rect, radius, radius, paint)
+            paint.shader = null
             paint.style = Paint.Style.FILL
             paint.shader = LinearGradient(
                 0f, 0f, w.toFloat(), 0f,
-                intArrayOf(Color.TRANSPARENT, Color.argb(170, 72, 220, 255), Color.TRANSPARENT),
+                intArrayOf(Color.TRANSPARENT, Color.argb(155, 190, 25, 255), Color.argb(100, 25, 190, 255), Color.TRANSPARENT),
                 null, Shader.TileMode.CLAMP
             )
-            canvas.drawRoundRect(RectF(3f, 1f, w.toFloat() - 3f, 3f), 2f, 2f, paint)
+            canvas.drawRoundRect(RectF(3f, 1f, w.toFloat() - 3f, 4f), 2f, 2f, paint)
         }
         return bitmap
     }
