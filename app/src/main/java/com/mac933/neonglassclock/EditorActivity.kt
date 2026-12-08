@@ -49,6 +49,7 @@ class EditorActivity : Activity() {
     private var dateSize = 16
     private var dateColor = Color.rgb(211,139,255)
     private var batteryPercentColor = Color.WHITE
+    private var selectedTheme = 0
     private lateinit var root: LinearLayout
     private lateinit var previewClock: TextView
     private lateinit var previewCaption: TextView
@@ -166,7 +167,7 @@ class EditorActivity : Activity() {
         alignment=prefs.getInt("alignment",1); offsetX=prefs.getInt("offset_x",0); offsetY=prefs.getInt("offset_y",0)
         glassOpacity=prefs.getInt("glass_opacity",92)
         glassColor=prefs.getInt("glass_color",Color.rgb(13,8,29)); colonColor=prefs.getInt("colon_color",Color.rgb(183,124,255))
-        batteryStyle=prefs.getInt("battery_style",0); batteryImageMode=prefs.getInt("battery_image_mode",0); batteryFillDirection=prefs.getInt("battery_fill_direction",0); batterySize=prefs.getInt("battery_size",48); batteryOffsetX=prefs.getInt("battery_offset_x",0); batteryColor1=prefs.getInt("battery_color_1",Color.rgb(32,217,255)); batteryColor2=prefs.getInt("battery_color_2",Color.rgb(183,124,255)); batteryColor3=prefs.getInt("battery_color_3",Color.rgb(255,70,190)); batteryColorMode=prefs.getInt("battery_color_mode",0); glassBorder=prefs.getBoolean("glass_border",true); dateFormat=prefs.getString("date_format","EEE, d MMM") ?: "EEE, d MMM"; dateSize=prefs.getInt("date_size",16); dateColor=prefs.getInt("date_color",Color.rgb(211,139,255)); batteryPercentColor=prefs.getInt("battery_percent_color",Color.WHITE)
+        batteryStyle=prefs.getInt("battery_style",0); batteryImageMode=prefs.getInt("battery_image_mode",0); batteryFillDirection=prefs.getInt("battery_fill_direction",0); batterySize=prefs.getInt("battery_size",48); batteryOffsetX=prefs.getInt("battery_offset_x",0); batteryColor1=prefs.getInt("battery_color_1",Color.rgb(32,217,255)); batteryColor2=prefs.getInt("battery_color_2",Color.rgb(183,124,255)); batteryColor3=prefs.getInt("battery_color_3",Color.rgb(255,70,190)); batteryColorMode=prefs.getInt("battery_color_mode",0); glassBorder=prefs.getBoolean("glass_border",true); dateFormat=prefs.getString("date_format","EEE, d MMM") ?: "EEE, d MMM"; dateSize=prefs.getInt("date_size",16); dateColor=prefs.getInt("date_color",Color.rgb(211,139,255)); batteryPercentColor=prefs.getInt("battery_percent_color",Color.WHITE); selectedTheme=prefs.getInt("selected_theme",0)
 
         val previewPanel=LinearLayout(this).apply {
             orientation=LinearLayout.VERTICAL
@@ -205,6 +206,13 @@ class EditorActivity : Activity() {
             visibility = View.GONE
             contentDescription = "Загруженный образец дизайна"
         }
+
+        section("ГОТОВЫЕ ТЕМЫ")
+        root.addView(label("Выбери готовую цветовую композицию. После выбора можно отдельно менять часы, стекло и батарею."))
+        addSpinner("Коллекция тем", listOf(
+            "01 • Neon Charge", "02 • Cyber Frame", "03 • Reactor Ring", "04 • Glass Pulse",
+            "05 • Electric Lime", "06 • Orbit Energy", "07 • Pixel Storm", "08 • Spectrum HUD"
+        ), selectedTheme) { selectedTheme=it; applyThemePreset(it) }
 
         section("ЧАСЫ")
         sizeLabel=label("");root.addView(sizeLabel)
@@ -278,6 +286,22 @@ class EditorActivity : Activity() {
         page.addView(previewPanel,LinearLayout.LayoutParams(-1,dp(188)))
         page.addView(ScrollView(this).apply { isFillViewport=true;addView(root) },LinearLayout.LayoutParams(-1,0,1f))
         setContentView(page)
+    }
+
+    private fun applyThemePreset(index: Int) {
+        // Editable presets; clock and battery values remain live system data.
+        when (index) {
+            0 -> { colorMode=0; colonColor=Color.rgb(183,124,255); glassColor=Color.rgb(8,7,28); glassOpacity=96; glassBorder=true; batteryStyle=50; batteryColor1=Color.rgb(48,255,0); batteryColor2=Color.rgb(32,255,204); batteryColor3=Color.WHITE; batteryColorMode=0; batteryPercentColor=Color.WHITE; dateColor=Color.rgb(211,139,255) }
+            1 -> { colorMode=1; colonColor=Color.CYAN; glassColor=Color.rgb(4,12,35); glassOpacity=94; glassBorder=true; batteryStyle=2; batteryColor1=Color.rgb(0,210,255); batteryColor2=Color.rgb(120,50,255); batteryColor3=Color.rgb(0,255,190); batteryColorMode=2; batteryPercentColor=Color.WHITE; dateColor=Color.CYAN }
+            2 -> { colorMode=0; colonColor=Color.rgb(255,215,70); glassColor=Color.rgb(18,8,35); glassOpacity=92; glassBorder=true; batteryStyle=5; batteryColor1=Color.rgb(255,205,20); batteryColor2=Color.rgb(0,255,150); batteryColor3=Color.CYAN; batteryColorMode=1; batteryPercentColor=Color.WHITE; dateColor=Color.rgb(190,145,255) }
+            3 -> { colorMode=2; colonColor=Color.WHITE; glassColor=Color.rgb(18,25,48); glassOpacity=72; glassBorder=true; batteryStyle=8; batteryColor1=Color.rgb(80,210,255); batteryColor2=Color.rgb(190,120,255); batteryColor3=Color.WHITE; batteryColorMode=1; batteryPercentColor=Color.WHITE; dateColor=Color.WHITE }
+            4 -> { colorMode=1; colonColor=Color.rgb(180,255,80); glassColor=Color.rgb(8,25,20); glassOpacity=94; glassBorder=true; batteryStyle=50; batteryColor1=Color.rgb(65,255,20); batteryColor2=Color.rgb(0,255,170); batteryColor3=Color.YELLOW; batteryColorMode=0; batteryPercentColor=Color.rgb(65,255,20); dateColor=Color.rgb(190,255,120) }
+            5 -> { colorMode=0; colonColor=Color.CYAN; glassColor=Color.rgb(4,15,32); glassOpacity=90; glassBorder=true; batteryStyle=10; batteryColor1=Color.rgb(0,220,255); batteryColor2=Color.rgb(255,60,210); batteryColor3=Color.rgb(80,255,160); batteryColorMode=2; batteryPercentColor=Color.WHITE; dateColor=Color.CYAN }
+            6 -> { colorMode=1; colonColor=Color.MAGENTA; glassColor=Color.rgb(18,5,30); glassOpacity=95; glassBorder=true; batteryStyle=25; batteryColor1=Color.rgb(255,40,190); batteryColor2=Color.rgb(40,150,255); batteryColor3=Color.rgb(180,70,255); batteryColorMode=3; batteryPercentColor=Color.WHITE; dateColor=Color.rgb(255,120,230) }
+            else -> { colorMode=0; colonColor=Color.rgb(255,180,40); glassColor=Color.rgb(8,12,28); glassOpacity=95; glassBorder=true; batteryStyle=34; batteryColor1=Color.rgb(255,50,90); batteryColor2=Color.rgb(255,210,20); batteryColor3=Color.rgb(0,230,255); batteryColorMode=2; batteryPercentColor=Color.WHITE; dateColor=Color.rgb(130,220,255) }
+        }
+        batteryImageMode=0
+        refreshPreview()
     }
 
     private fun addBatteryStylePicker() {
@@ -501,7 +525,7 @@ class EditorActivity : Activity() {
             .putInt("clock_size",size).putInt("color_mode",colorMode).putInt("alignment",alignment)
             .putInt("offset_x",offsetX).putInt("offset_y",offsetY)
             .putInt("glass_opacity",glassOpacity).putInt("glass_color",glassColor)
-            .putInt("colon_color",colonColor).putInt("battery_style",batteryStyle).putInt("battery_image_mode",batteryImageMode).putInt("battery_fill_direction",batteryFillDirection).putInt("battery_size",batterySize).putInt("battery_offset_x",batteryOffsetX).putInt("battery_color_1",batteryColor1).putInt("battery_color_2",batteryColor2).putInt("battery_color_3",batteryColor3).putInt("battery_color_mode",batteryColorMode).putBoolean("glass_border",glassBorder)
+            .putInt("colon_color",colonColor).putInt("selected_theme",selectedTheme).putInt("battery_style",batteryStyle).putInt("battery_image_mode",batteryImageMode).putInt("battery_fill_direction",batteryFillDirection).putInt("battery_size",batterySize).putInt("battery_offset_x",batteryOffsetX).putInt("battery_color_1",batteryColor1).putInt("battery_color_2",batteryColor2).putInt("battery_color_3",batteryColor3).putInt("battery_color_mode",batteryColorMode).putBoolean("glass_border",glassBorder)
             .putString("date_format",dateFormat).putInt("date_size",dateSize).putInt("date_color",dateColor).putInt("battery_percent_color",batteryPercentColor).putString("caption",caption.text.toString().take(32))
             .apply()
         if (isStandalonePreview) {
