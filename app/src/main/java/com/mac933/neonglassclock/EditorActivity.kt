@@ -183,12 +183,6 @@ class EditorActivity : Activity() {
             text="NEONGLASSCLOCK  •  ПРЕДПРОСМОТР"; textSize=11f
             setTextColor(Color.rgb(185,145,255)); typeface=Typeface.DEFAULT_BOLD; letterSpacing=.03f
         }, LinearLayout.LayoutParams(0, dp(36), 1f))
-        previewHeader.addView(Button(this).apply {
-            text="ПРИМЕНИТЬ"; textSize=11f; minHeight=dp(38); minimumHeight=dp(38)
-            setPadding(dp(10), 0, dp(10), 0)
-            contentDescription="Применить настройки виджета"
-            setOnClickListener { applySettings() }
-        }, LinearLayout.LayoutParams(-2, dp(38)))
         previewPanel.addView(previewHeader)
         previewPanel.addView(TextView(this).apply { text="Сб, 6 дек."; textSize=14f;setTextColor(dateColor);typeface=Typeface.DEFAULT_BOLD;gravity=Gravity.CENTER_HORIZONTAL })
         val previewContentRow=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;clipChildren=false;clipToPadding=false }
@@ -294,6 +288,18 @@ class EditorActivity : Activity() {
         refreshDesignReferencePreview()
         val page=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setBackgroundColor(Color.rgb(13,10,28)) }
         page.addView(previewPanel,LinearLayout.LayoutParams(-1,dp(188)))
+        page.addView(LinearLayout(this).apply {
+            orientation=LinearLayout.HORIZONTAL
+            gravity=Gravity.END or Gravity.CENTER_VERTICAL
+            setPadding(dp(16),dp(4),dp(16),dp(6))
+            addView(Button(this@EditorActivity).apply {
+                text="ПРИМЕНИТЬ ИЗМЕНЕНИЯ"; textSize=12f
+                minHeight=dp(44); minimumHeight=dp(44)
+                setPadding(dp(18),0,dp(18),0)
+                contentDescription="Применить настройки виджета"
+                setOnClickListener { applySettings() }
+            },LinearLayout.LayoutParams(-2,dp(44)))
+        },LinearLayout.LayoutParams(-1,dp(54)))
         page.addView(ScrollView(this).apply { isFillViewport=true;addView(root) },LinearLayout.LayoutParams(-1,0,1f))
         setContentView(page)
     }
