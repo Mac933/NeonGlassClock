@@ -194,7 +194,7 @@ class NeonClockWidget : AppWidgetProvider() {
                 imported
             }
         } else {
-            WidgetArt.batteryColored(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor, batteryColor2, batteryColor3, batteryColorMode)
+            WidgetArt.batteryColored(144, 96, percent.coerceAtLeast(0), batteryStyle, customBatteryColor, batteryColor2, batteryColor3, batteryColorMode, charging)
         }
         views.setImageViewBitmap(R.id.battery_visual, batteryBitmap)
         views.setTextViewText(R.id.battery_icon, "⚡")
