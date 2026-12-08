@@ -121,24 +121,6 @@ class EditorActivity : Activity() {
         previewClock.setShadowLayer(10f,0f,0f,if(colorMode==2) Color.GRAY else Color.rgb(130,35,230))
         previewCaption.text=caption.text.toString().take(32)
         previewCaption.visibility=if(previewCaption.text.isBlank()) View.GONE else View.VISIBLE
-        val importedFile = batteryImageFile()
-        if (::previewBatteryViews.isInitialized) {
-            if (importedFile.exists() && batteryImageMode == 1) {
-                val source = BitmapFactory.decodeFile(importedFile.absolutePath)
-                if (source != null) {
-                    val level = 62
-                    previewBatteryViews.forEach { image ->
-                        image.setImageBitmap(WidgetArt.batteryFromMaskColored(source, level, batteryColor1, batteryColor2, batteryColor3, batteryColorMode, batteryFillDirection))
-                    }
-                    source.recycle()
-                }
-            } else {
-                val level = 62
-                previewBatteryViews.forEach { image ->
-                    image.setImageBitmap(WidgetArt.batteryColored(144, 96, level, batteryStyle, batteryColor1, batteryColor2, batteryColor3, batteryColorMode, batteryStyle == 50))
-                }
-            }
-        }
         previewBatteryViews.forEach { image -> image.layoutParams=(image.layoutParams ?: LinearLayout.LayoutParams(dp(batterySize),dp(batterySize*2/3))).apply { width=dp(if(batteryStyle==50) batterySize*2/3 else batterySize);height=dp(if(batteryStyle==50) batterySize else batterySize*2/3) } }; if (::previewBatteryGroup.isInitialized) { previewBatteryGroup.translationX=dp(batteryOffsetX).toFloat(); previewBatteryGroup.translationY=dp(prefs.getInt("battery_offset_y",0)).toFloat() }
         sizeLabel.text="Размер часов: $size sp"
         glassLabel.text="Прозрачность стекла: $glassOpacity%"
