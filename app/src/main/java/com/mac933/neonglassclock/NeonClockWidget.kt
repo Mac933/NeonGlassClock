@@ -19,7 +19,7 @@ import java.io.File
 class NeonClockWidget : AppWidgetProvider() {
     companion object {
         private const val ACTION_REFRESH_BATTERY = "com.mac933.neonglassclock.ACTION_REFRESH_BATTERY"
-        private const val BATTERY_REFRESH_INTERVAL_MS = 5 * 60 * 1000L
+        private const val BATTERY_REFRESH_INTERVAL_MS = 60 * 1000L
         private const val BATTERY_REFRESH_REQUEST = 9401
     }
 
@@ -168,7 +168,7 @@ class NeonClockWidget : AppWidgetProvider() {
         views.setImageViewBitmap(R.id.glass_background, glass)
 
         views.setTextViewText(R.id.battery_percent, if (percent >= 0) "$percent%" else "--%")
-        views.setTextColor(R.id.battery_percent, prefs.getInt("battery_percent_color", Color.WHITE))
+        views.setTextColor(R.id.battery_percent, if (batteryStyle == 50) Color.rgb(48,255,0) else prefs.getInt("battery_percent_color", Color.WHITE))
         views.setTextViewTextSize(R.id.battery_percent, 2, prefs.getInt("battery_percent_size", 22).coerceIn(12,30).toFloat())
         val batteryStyle = prefs.getInt("battery_style", 0).coerceIn(0,50)
         val charging = status == 2 || status == 5
@@ -176,11 +176,15 @@ class NeonClockWidget : AppWidgetProvider() {
         val batteryColor2 = prefs.getInt("battery_color_2", Color.rgb(183, 124, 255))
         val batteryColor3 = prefs.getInt("battery_color_3", Color.rgb(255, 70, 190))
         val batteryColorMode = prefs.getInt("battery_color_mode", 0).coerceIn(0, 4)
-        val batterySize = prefs.getInt("battery_size", 48).coerceIn(20, 76)
+        val batterySize = prefs.getInt("battery_size", 48).coerceIn(20, 160)
         val batteryOffsetX = prefs.getInt("battery_offset_x", 0).coerceIn(-36, 36)
         if (android.os.Build.VERSION.SDK_INT >= 31) {
-            views.setViewLayoutWidth(R.id.battery_visual, batterySize.toFloat(), android.util.TypedValue.COMPLEX_UNIT_DIP)
-            views.setViewLayoutHeight(R.id.battery_visual, (batterySize * 2 / 3).toFloat(), android.util.TypedValue.COMPLEX_UNIT_DIP)
+            val portraitReference = batteryStyle == 50 && !File(context.filesDir, "battery_" + id + ".png").exists()
+            val imageWidth = if (portraitReference) batterySize * 2 / 3f else batterySize.toFloat()
+            val imageHeight = if (portraitReference) batterySize.toFloat() else batterySize * 2 / 3f
+            views.setViewLayoutWidth(R.id.battery_visual, imageWidth, android.util.TypedValue.COMPLEX_UNIT_DIP)
+            views.setViewLayoutHeight(R.id.battery_visual, imageHeight, android.util.TypedValue.COMPLEX_UNIT_DIP)
+            views.setViewLayoutWidth(R.id.battery_group, maxOf(68f, imageWidth + 12f), android.util.TypedValue.COMPLEX_UNIT_DIP)
         }
         views.setFloat(R.id.battery_group, "setTranslationX", batteryOffsetX * density)
         val customBattery = File(context.filesDir, "battery_" + id + ".png")
@@ -198,7 +202,7 @@ class NeonClockWidget : AppWidgetProvider() {
         }
         views.setImageViewBitmap(R.id.battery_visual, batteryBitmap)
         views.setTextViewText(R.id.battery_icon, "⚡")
-        views.setViewVisibility(R.id.battery_icon, if (charging) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.battery_icon, if (charging && batteryStyle != 50) View.VISIBLE else View.GONE)
         views.setTextViewText(R.id.charging_status, if (charging) "Charging" else "")
         views.setViewVisibility(R.id.charging_status, if (charging) View.VISIBLE else View.GONE)
 

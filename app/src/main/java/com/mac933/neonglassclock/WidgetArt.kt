@@ -78,23 +78,60 @@ object WidgetArt {
 
 
     // Reference-inspired vertical neon battery with dynamic charge and optional charging bolt.
+    // Portrait neon battery modeled on the supplied reference. Percent fill is dynamic.
     private fun neonReferenceBattery(width: Int, height: Int, percent: Int, charging: Boolean): Bitmap {
-        val w=width.coerceAtLeast(1); val h=height.coerceAtLeast(1)
-        val bmp=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888); val c=Canvas(bmp)
-        val p=percent.coerceIn(0,100); val sx=w/144f; val sy=h/96f
-        fun r(l:Float,t:Float,rr:Float,b:Float)=RectF(l*sx,t*sy,rr*sx,b*sy)
-        val cyan=Color.rgb(38,255,207); val green=Color.rgb(55,255,0); val paint=Paint(Paint.ANTI_ALIAS_FLAG)
-        val body=r(42f,17f,102f,83f); val terminal=r(59f,7f,85f,17f)
-        paint.style=Paint.Style.STROKE; paint.strokeWidth=8f*sx; paint.color=Color.argb(45,0,255,190); c.drawRoundRect(body,8*sx,8*sx,paint)
-        paint.strokeWidth=4f*sx; paint.color=Color.argb(90,0,255,170); c.drawRoundRect(body,8*sx,8*sx,paint)
-        paint.style=Paint.Style.FILL; paint.shader=LinearGradient(42*sx,17*sy,102*sx,83*sy,cyan,Color.rgb(0,255,130),Shader.TileMode.CLAMP); c.drawRoundRect(body,8*sx,8*sx,paint); paint.shader=null
-        val inner=r(47f,22f,97f,78f); paint.color=Color.rgb(0,24,24); c.drawRoundRect(inner,4*sx,4*sx,paint)
-        c.save(); clipRound(c,inner,4*sx); val fillTop=inner.bottom-inner.height()*p/100f
-        paint.shader=LinearGradient(inner.left,fillTop,inner.right,inner.bottom,Color.rgb(128,255,0),green,Shader.TileMode.CLAMP); c.drawRect(inner.left,fillTop,inner.right,inner.bottom,paint); paint.shader=null; c.restore()
-        paint.style=Paint.Style.STROKE; paint.strokeWidth=3.2f*sx; paint.color=cyan; c.drawRoundRect(body,8*sx,8*sx,paint)
-        paint.style=Paint.Style.FILL; paint.color=Color.rgb(0,220,185); c.drawRoundRect(terminal,2*sx,2*sx,paint)
-        paint.style=Paint.Style.STROKE; paint.strokeWidth=2.5f*sx; paint.color=Color.rgb(90,255,220); c.drawRoundRect(terminal,2*sx,2*sx,paint)
-        if(charging){val bolt=Path().apply{moveTo(72*sx,34*sy);lineTo(61*sx,54*sy);lineTo(70*sx,52*sy);lineTo(66*sx,68*sy);lineTo(84*sx,45*sy);lineTo(74*sx,47*sy);close()};paint.style=Paint.Style.FILL;paint.color=Color.WHITE;c.drawPath(bolt,paint)}
+        val w = 96
+        val h = 144
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val p = percent.coerceIn(0, 100)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        fun r(l: Float, t: Float, rr: Float, b: Float) = RectF(l, t, rr, b)
+        val cyan = Color.rgb(32, 255, 204)
+        val green = Color.rgb(48, 255, 0)
+        val body = r(12f, 27f, 84f, 135f)
+        val terminal = r(34f, 8f, 62f, 29f)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 12f
+        paint.color = Color.argb(35, 0, 255, 190)
+        c.drawRoundRect(body, 15f, 15f, paint)
+        paint.strokeWidth = 7f
+        paint.color = Color.argb(75, 0, 255, 180)
+        c.drawRoundRect(body, 15f, 15f, paint)
+        paint.style = Paint.Style.FILL
+        paint.shader = LinearGradient(12f, 27f, 84f, 135f, cyan, Color.rgb(0, 220, 160), Shader.TileMode.CLAMP)
+        c.drawRoundRect(body, 15f, 15f, paint)
+        paint.shader = null
+        val inner = r(20f, 35f, 76f, 127f)
+        paint.color = Color.rgb(0, 28, 27)
+        c.drawRoundRect(inner, 10f, 10f, paint)
+        c.save()
+        clipRound(c, inner, 10f)
+        val fillTop = inner.bottom - inner.height() * p / 100f
+        paint.shader = LinearGradient(inner.left, fillTop, inner.right, inner.bottom, Color.rgb(105, 255, 0), green, Shader.TileMode.CLAMP)
+        c.drawRect(inner.left, fillTop, inner.right, inner.bottom, paint)
+        paint.shader = null
+        c.restore()
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 4f
+        paint.color = cyan
+        c.drawRoundRect(body, 15f, 15f, paint)
+        paint.style = Paint.Style.FILL
+        paint.color = Color.rgb(0, 220, 180)
+        c.drawRoundRect(terminal, 5f, 5f, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 3f
+        paint.color = Color.rgb(100, 255, 220)
+        c.drawRoundRect(terminal, 5f, 5f, paint)
+        if (charging) {
+            val bolt = Path().apply {
+                moveTo(52f, 57f); lineTo(36f, 86f); lineTo(47f, 83f)
+                lineTo(42f, 108f); lineTo(64f, 76f); lineTo(52f, 79f); close()
+            }
+            paint.style = Paint.Style.FILL
+            paint.color = Color.WHITE
+            c.drawPath(bolt, paint)
+        }
         return bmp
     }
 

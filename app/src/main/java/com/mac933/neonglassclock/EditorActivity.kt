@@ -132,11 +132,11 @@ class EditorActivity : Activity() {
             } else {
                 val level = 62
                 previewBatteryViews.forEach { image ->
-                    image.setImageBitmap(WidgetArt.batteryColored(144, 96, level, batteryStyle, batteryColor1, batteryColor2, batteryColor3, batteryColorMode))
+                    image.setImageBitmap(WidgetArt.batteryColored(144, 96, level, batteryStyle, batteryColor1, batteryColor2, batteryColor3, batteryColorMode, batteryStyle == 50))
                 }
             }
         }
-        previewBatteryViews.forEach { image -> image.layoutParams=(image.layoutParams ?: LinearLayout.LayoutParams(dp(batterySize),dp(batterySize*2/3))).apply { width=dp(batterySize);height=dp(batterySize*2/3) } }; if (::previewBatteryGroup.isInitialized) { previewBatteryGroup.translationX=dp(batteryOffsetX).toFloat(); previewBatteryGroup.translationY=dp(prefs.getInt("battery_offset_y",0)).toFloat() }
+        previewBatteryViews.forEach { image -> image.layoutParams=(image.layoutParams ?: LinearLayout.LayoutParams(dp(batterySize),dp(batterySize*2/3))).apply { width=dp(if(batteryStyle==50) batterySize*2/3 else batterySize);height=dp(if(batteryStyle==50) batterySize else batterySize*2/3) } }; if (::previewBatteryGroup.isInitialized) { previewBatteryGroup.translationX=dp(batteryOffsetX).toFloat(); previewBatteryGroup.translationY=dp(prefs.getInt("battery_offset_y",0)).toFloat() }
         sizeLabel.text="Размер часов: $size sp"
         glassLabel.text="Прозрачность стекла: $glassOpacity%"
     }
@@ -236,7 +236,7 @@ class EditorActivity : Activity() {
         }
         section("БАТАРЕЯ")
         addBatteryStylePicker()
-        addSlider("Размер значка батареи",20,76,batterySize,{batterySize=it},{ "$it dp" })
+        addSlider("Размер значка батареи",20,160,batterySize,{batterySize=it},{ "$it dp" })
         addSlider("Положение батареи по горизонтали", -36, 36, batteryOffsetX, { batteryOffsetX=it }, { if(it<0) "$it dp влево" else if(it>0) "+$it dp вправо" else "по центру" })
         addSpinner("Цвет заливки",listOf("Один цвет","Градиент: 2 цвета","Градиент: 3 цвета","Радужный","Диагональный градиент"),batteryColorMode){batteryColorMode=it}
         addButton("Цвет 1 — основной") { chooseBatteryColor(1) }
