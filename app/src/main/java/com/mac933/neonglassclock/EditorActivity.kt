@@ -236,8 +236,56 @@ class EditorActivity : Activity() {
         section("ГОТОВЫЕ ТЕМЫ")
         root.addView(label("Выбери готовую цветовую композицию. После выбора можно отдельно менять часы, стекло и батарею."))
         addSpinner("Коллекция тем", listOf(
-            "01 • Neon Charge", "02 • Cyber Frame", "03 • Reactor Ring", "04 • Glass Pulse",
-            "05 • Electric Lime", "06 • Orbit Energy", "07 • Pixel Storm", "08 • Spectrum HUD"
+            "Neon Charge",
+            "Cyber Frame",
+            "Reactor Ring",
+            "Glass Pulse",
+            "Electric Lime",
+            "Orbit Energy",
+            "Pixel Storm",
+            "Spectrum HUD",
+            "Violet Circuit",
+            "Arctic Core",
+            "Solar Flare",
+            "Toxic Matrix",
+            "Deep Space",
+            "Rose Chrome",
+            "Quantum Blue",
+            "Crimson Drive",
+            "Aurora Glass",
+            "Emerald Reactor",
+            "Amber Signal",
+            "Ice Shard",
+            "Magenta Flux",
+            "Cobalt Pulse",
+            "Laser Grid",
+            "Ghost White",
+            "Plasma Gold",
+            "Night Runner",
+            "Holo Prism",
+            "Cyber Mint",
+            "Ruby Voltage",
+            "Moonlight",
+            "Digital Rain",
+            "Retro Arcade",
+            "Neon Tokyo",
+            "Synthwave Sunset",
+            "Dark Matter",
+            "Stellar Orbit",
+            "Glacier",
+            "Phoenix",
+            "Biohazard",
+            "Electric Ocean",
+            "Chrome Silver",
+            "Ultraviolet",
+            "Copper Circuit",
+            "Lava Core",
+            "Polar Lights",
+            "Stealth Black",
+            "Candy Neon",
+            "Matrix Green",
+            "Cosmic Pink",
+            "NeonGlass Classic"
         ), selectedTheme) { selectedTheme=it; applyThemePreset(it) }
 
         section("ЧАСЫ")
@@ -326,18 +374,41 @@ class EditorActivity : Activity() {
     }
 
     private fun applyThemePreset(index: Int) {
-        // Editable presets; clock and battery values remain live system data.
-        when (index) {
-            0 -> { size=66; colorMode=0; colonColor=Color.rgb(190,35,255); glassColor=Color.rgb(3,8,25); glassOpacity=96; glassBorder=true; dateFormat="EEE d"; dateSize=16; dateColor=Color.rgb(195,120,255); batteryStyle=50; batterySize=68; batteryColor1=Color.rgb(48,255,0); batteryColor2=Color.rgb(32,255,204); batteryColor3=Color.WHITE; batteryColorMode=0; batteryPercentColor=Color.WHITE; prefs.edit().putInt("battery_percent_size",22).apply() }
-            1 -> { colorMode=1; colonColor=Color.CYAN; glassColor=Color.rgb(4,12,35); glassOpacity=94; glassBorder=true; batteryStyle=2; batteryColor1=Color.rgb(0,210,255); batteryColor2=Color.rgb(120,50,255); batteryColor3=Color.rgb(0,255,190); batteryColorMode=2; batteryPercentColor=Color.WHITE; dateColor=Color.CYAN }
-            2 -> { colorMode=0; colonColor=Color.rgb(255,215,70); glassColor=Color.rgb(18,8,35); glassOpacity=92; glassBorder=true; batteryStyle=5; batteryColor1=Color.rgb(255,205,20); batteryColor2=Color.rgb(0,255,150); batteryColor3=Color.CYAN; batteryColorMode=1; batteryPercentColor=Color.WHITE; dateColor=Color.rgb(190,145,255) }
-            3 -> { colorMode=2; colonColor=Color.WHITE; glassColor=Color.rgb(18,25,48); glassOpacity=72; glassBorder=true; batteryStyle=8; batteryColor1=Color.rgb(80,210,255); batteryColor2=Color.rgb(190,120,255); batteryColor3=Color.WHITE; batteryColorMode=1; batteryPercentColor=Color.WHITE; dateColor=Color.WHITE }
-            4 -> { colorMode=1; colonColor=Color.rgb(180,255,80); glassColor=Color.rgb(8,25,20); glassOpacity=94; glassBorder=true; batteryStyle=50; batteryColor1=Color.rgb(65,255,20); batteryColor2=Color.rgb(0,255,170); batteryColor3=Color.YELLOW; batteryColorMode=0; batteryPercentColor=Color.rgb(65,255,20); dateColor=Color.rgb(190,255,120) }
-            5 -> { colorMode=0; colonColor=Color.CYAN; glassColor=Color.rgb(4,15,32); glassOpacity=90; glassBorder=true; batteryStyle=10; batteryColor1=Color.rgb(0,220,255); batteryColor2=Color.rgb(255,60,210); batteryColor3=Color.rgb(80,255,160); batteryColorMode=2; batteryPercentColor=Color.WHITE; dateColor=Color.CYAN }
-            6 -> { colorMode=1; colonColor=Color.MAGENTA; glassColor=Color.rgb(18,5,30); glassOpacity=95; glassBorder=true; batteryStyle=25; batteryColor1=Color.rgb(255,40,190); batteryColor2=Color.rgb(40,150,255); batteryColor3=Color.rgb(180,70,255); batteryColorMode=3; batteryPercentColor=Color.WHITE; dateColor=Color.rgb(255,120,230) }
-            else -> { colorMode=0; colonColor=Color.rgb(255,180,40); glassColor=Color.rgb(8,12,28); glassOpacity=95; glassBorder=true; batteryStyle=34; batteryColor1=Color.rgb(255,50,90); batteryColor2=Color.rgb(255,210,20); batteryColor3=Color.rgb(0,230,255); batteryColorMode=2; batteryPercentColor=Color.WHITE; dateColor=Color.rgb(130,220,255) }
-        }
-        batteryImageMode=0
+        // 50 complete visual presets. Each keeps live time/date/battery data,
+        // while changing the widget's palette, glass, typography and battery treatment.
+        val palettes = arrayOf(
+            intArrayOf(Color.rgb(210,43,255), Color.rgb(32,217,255), Color.rgb(190,35,255), Color.rgb(3,8,25), Color.rgb(195,120,255), Color.rgb(48,255,0), Color.rgb(32,255,204)),
+            intArrayOf(Color.rgb(255,65,200), Color.rgb(75,145,255), Color.CYAN, Color.rgb(4,12,35), Color.CYAN, Color.rgb(0,210,255), Color.rgb(120,50,255)),
+            intArrayOf(Color.rgb(255,190,40), Color.rgb(255,70,30), Color.YELLOW, Color.rgb(28,10,24), Color.rgb(255,190,100), Color.rgb(255,205,20), Color.rgb(255,90,20)),
+            intArrayOf(Color.WHITE, Color.rgb(150,210,255), Color.WHITE, Color.rgb(18,25,48), Color.WHITE, Color.rgb(80,210,255), Color.rgb(190,120,255)),
+            intArrayOf(Color.rgb(100,255,80), Color.rgb(0,230,170), Color.rgb(180,255,80), Color.rgb(8,25,20), Color.rgb(190,255,120), Color.rgb(65,255,20), Color.rgb(0,255,170)),
+            intArrayOf(Color.rgb(0,220,255), Color.rgb(255,60,210), Color.CYAN, Color.rgb(4,15,32), Color.CYAN, Color.rgb(0,220,255), Color.rgb(255,60,210)),
+            intArrayOf(Color.rgb(255,40,190), Color.rgb(40,150,255), Color.MAGENTA, Color.rgb(18,5,30), Color.rgb(255,120,230), Color.rgb(255,40,190), Color.rgb(40,150,255)),
+            intArrayOf(Color.rgb(255,50,90), Color.rgb(255,210,20), Color.rgb(255,180,40), Color.rgb(8,12,28), Color.rgb(130,220,255), Color.rgb(255,50,90), Color.rgb(255,210,20)),
+            intArrayOf(Color.rgb(145,80,255), Color.rgb(60,230,255), Color.rgb(200,140,255), Color.rgb(12,8,35), Color.rgb(200,150,255), Color.rgb(145,80,255), Color.rgb(60,230,255)),
+            intArrayOf(Color.rgb(80,200,255), Color.rgb(220,250,255), Color.CYAN, Color.rgb(5,20,40), Color.rgb(180,235,255), Color.rgb(80,200,255), Color.WHITE)
+        )
+        val p = palettes[index.coerceIn(0, 49) / 5]
+        val variant = index % 5
+        colorMode = when (variant) { 0 -> 0; 1 -> 1; 2 -> 2; 3 -> 1; else -> 0 }
+        colonColor = p[2]
+        glassColor = p[3]
+        glassOpacity = when (variant) { 0 -> 96; 1 -> 88; 2 -> 78; 3 -> 92; else -> 84 }
+        glassBorder = variant != 2
+        dateColor = p[4]
+        dateFormat = "EEE d"
+        dateSize = if (variant == 3) 14 else 16
+        size = when (variant) { 0 -> 66; 1 -> 60; 2 -> 70; 3 -> 56; else -> 64 }
+        batteryStyle = when (variant) { 0 -> 50; 1 -> 2; 2 -> 5; 3 -> 8; else -> 10 }
+        batterySize = if (batteryStyle == 50) 68 else 52 + variant * 4
+        batteryColor1 = p[5]
+        batteryColor2 = p[6]
+        batteryColor3 = p[2]
+        batteryColorMode = variant % 4
+        batteryPercentColor = if (variant == 2) p[4] else Color.WHITE
+        batteryImageMode = 0
+        batteryOffsetX = 0
+        prefs.edit().putInt("battery_percent_size", if (variant == 0) 22 else 18).apply()
         refreshPreview()
     }
 
